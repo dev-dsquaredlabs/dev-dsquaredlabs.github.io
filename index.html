@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consumer Financial Complaints — CFPB Analytics Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#F8FAFC;color:#0F172A;-webkit-font-smoothing:antialiased;min-height:100vh}
+
+/* ── HEADER ── */
+.header{background:#0F172A;padding:22px 36px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.header-eyebrow{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;color:#059669;letter-spacing:.8px;text-transform:uppercase;margin-bottom:5px}
+.header-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:24px;font-weight:700;color:#FFF;letter-spacing:-.4px;line-height:1.2}
+.header-sub{font-family:'DM Sans',sans-serif;font-size:13px;color:rgba(255,255,255,.45);margin-top:4px}
+.header-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.hbadge{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;color:#6EE7B7;background:rgba(5,150,105,.2);padding:5px 13px;border-radius:4px;letter-spacing:.5px;text-transform:uppercase;border:1px solid rgba(5,150,105,.3)}
+.hbadge2{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;color:rgba(255,255,255,.55);background:rgba(255,255,255,.07);padding:5px 13px;border-radius:4px;letter-spacing:.3px;border:1px solid rgba(255,255,255,.1)}
+
+/* ── TAB NAV ── */
+.tab-nav{background:#0F172A;border-top:1px solid rgba(255,255,255,.08);padding:0 36px;display:flex;gap:0}
+.tab-btn{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:rgba(255,255,255,.45);padding:13px 22px;cursor:pointer;border:none;background:transparent;border-bottom:3px solid transparent;transition:color .2s,border-color .2s;letter-spacing:.2px}
+.tab-btn:hover{color:rgba(255,255,255,.75)}
+.tab-btn.active{color:#FFFFFF;border-bottom-color:#059669}
+
+/* ── BODY ── */
+.body{padding:28px 36px 48px;max-width:1400px;margin:0 auto}
+.dash-section{display:none}
+.dash-section.active{display:block}
+
+/* ── SECTION LABEL ── */
+.sl{font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:600;color:#94A3B8;text-transform:uppercase;letter-spacing:.8px;margin-bottom:14px;margin-top:24px;display:flex;align-items:center;gap:10px}
+.sl::after{content:'';flex:1;height:1px;background:#E2E8F0}
+
+/* ── KPI GRID ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:4px}
+.kpi-card{background:#FFF;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,.04)}
+.kpi-strip{padding:9px 18px 8px}
+.ks-navy{background:#0F172A}.ks-sage{background:#059669}.ks-info{background:#0EA5E9}.ks-warn{background:#EAB308}.ks-error{background:#EF4444}
+.kpi-strip-label{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;color:rgba(255,255,255,.8);text-transform:uppercase;letter-spacing:.5px}
+.kpi-body{padding:14px 18px 16px}
+.kpi-value{font-family:'Fira Code',monospace;font-size:28px;font-weight:500;color:#0F172A;line-height:1;letter-spacing:-.5px}
+.kpi-delta{display:inline-flex;align-items:center;gap:4px;margin-top:7px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;padding:3px 9px;border-radius:4px}
+.dp{background:rgba(34,197,94,.1);color:#16A34A}
+.dn{background:rgba(239,68,68,.1);color:#DC2626}
+.dk{background:rgba(100,116,139,.08);color:#64748B}
+
+/* ── CARDS ── */
+.card{background:#FFF;border:1px solid #E2E8F0;border-radius:8px;padding:20px 22px 22px;box-shadow:0 1px 3px rgba(15,23,42,.04)}
+.card-elevated{background:#FFF;border-radius:8px;padding:20px 22px 22px;box-shadow:0 4px 16px rgba(15,23,42,.07)}
+.card-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:600;color:#64748B;text-transform:uppercase;letter-spacing:.6px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.ct-dot{width:6px;height:6px;border-radius:50%;background:#059669;flex-shrink:0}
+
+/* ── GRID ── */
+.grid{display:grid;gap:16px;margin-bottom:16px}
+.g1{grid-template-columns:1fr}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:1fr 1fr 1fr}
+.g32{grid-template-columns:3fr 2fr}
+.g23{grid-template-columns:2fr 3fr}
+
+/* ── CHART WRAP ── */
+.cw{position:relative;width:100%}
+
+/* ── LEGEND ── */
+.legend{display:flex;flex-wrap:wrap;gap:10px 14px;margin-bottom:14px}
+.li{display:flex;align-items:center;gap:6px;font-family:'DM Sans',sans-serif;font-size:11px;color:#64748B}
+.ls{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+
+/* ── MAP SPECIFIC ── */
+.map-controls{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.map-ctrl-label{font-family:'DM Sans',sans-serif;font-size:11px;color:#94A3B8;letter-spacing:.4px;text-transform:uppercase;margin-right:4px}
+.map-btn{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;padding:5px 12px;border-radius:4px;cursor:pointer;border:1px solid #E2E8F0;background:#F8FAFC;color:#64748B;transition:all .15s;letter-spacing:.3px;text-transform:uppercase}
+.map-btn.active{background:#0F172A;color:#FFF;border-color:#0F172A}
+.map-btn:hover:not(.active){background:#F1F5F9;border-color:#CBD5E1}
+
+.map-legend{display:flex;align-items:center;gap:10px;margin-top:12px}
+.map-legend-bar{flex:1;height:8px;border-radius:4px;background:linear-gradient(to right,#E2E8F0,#CBD5E1,#94A3B8,#64748B,#334155,#0F172A)}
+.map-legend-label{font-family:'DM Sans',sans-serif;font-size:11px;color:#94A3B8}
+
+.map-tooltip{position:fixed;background:#0F172A;color:#FFF;border-radius:8px;padding:12px 14px;font-family:'DM Sans',sans-serif;font-size:12px;pointer-events:none;z-index:9999;min-width:180px;box-shadow:0 8px 24px rgba(15,23,42,.25);opacity:0;transition:opacity .1s}
+.map-tooltip-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;color:#FFF;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:6px}
+.map-tooltip-row{display:flex;justify-content:space-between;gap:16px;margin-bottom:3px}
+.map-tooltip-key{color:rgba(255,255,255,.55);font-size:11px}
+.map-tooltip-val{color:#FFF;font-family:'Fira Code',monospace;font-size:11px;font-weight:500}
+.map-tooltip-chip{display:inline-block;margin-top:6px;font-size:10px;font-weight:500;padding:2px 8px;border-radius:3px;text-transform:uppercase;letter-spacing:.4px}
+
+#us-map{width:100%;height:400px;border-radius:8px;overflow:hidden}
+#us-map svg{width:100%;height:100%}
+
+/* ── STATE TABLE ── */
+.state-table-wrap{overflow-x:auto;border-radius:8px;border:1px solid #E2E8F0}
+.state-table{width:100%;border-collapse:collapse;font-family:'DM Sans',sans-serif;font-size:13px}
+.state-table thead tr{background:#0F172A}
+.state-table thead th{font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:600;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:.6px;padding:11px 14px;text-align:left;white-space:nowrap;cursor:pointer;user-select:none}
+.state-table thead th:hover{color:#FFF}
+.state-table thead th.sort-asc::after{content:' ↑'}
+.state-table thead th.sort-desc::after{content:' ↓'}
+.state-table tbody tr{border-bottom:1px solid #F1F5F9;transition:background .1s}
+.state-table tbody tr:hover{background:#F8FAFC}
+.state-table tbody tr:last-child{border-bottom:none}
+.state-table td{padding:10px 14px;color:#0F172A;white-space:nowrap}
+.state-table td.num{font-family:'Fira Code',monospace;font-size:12px;text-align:right}
+.state-table td.state-code{font-family:'Fira Code',monospace;font-size:13px;font-weight:500;color:#0F172A}
+.region-chip{display:inline-block;font-size:10px;font-weight:500;padding:2px 8px;border-radius:3px;text-transform:uppercase;letter-spacing:.4px}
+.rc-south{background:rgba(239,68,68,.1);color:#DC2626}
+.rc-west{background:rgba(14,165,233,.1);color:#0369A1}
+.rc-northeast{background:rgba(5,150,105,.1);color:#065F46}
+.rc-midwest{background:rgba(234,179,8,.1);color:#854D0E}
+.bar-cell{display:flex;align-items:center;gap:8px}
+.mini-bar{height:6px;border-radius:3px;background:#0F172A;min-width:2px;transition:width .3s}
+
+/* ── CHART NOTE ── */
+.chart-note{font-family:'DM Sans',sans-serif;font-size:11px;color:#94A3B8;margin-top:10px;text-align:right}
+
+/* ── FOOTER ── */
+.footer{background:#FFF;border-top:1px solid #E2E8F0;padding:14px 36px;display:flex;align-items:center;justify-content:space-between}
+.footer-left{font-family:'DM Sans',sans-serif;font-size:12px;color:#94A3B8}
+.footer-brand{font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:600;color:#CBD5E1;letter-spacing:.3px}
+.footer-brand span{color:#059669}
+
+/* ── DASH 3 ─────────────────────────────────────────── */
+.prod-selector{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.prod-chip{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;padding:5px 12px;border-radius:4px;cursor:pointer;border:1px solid #E2E8F0;background:#F8FAFC;color:#64748B;transition:all .15s;letter-spacing:.3px}
+.prod-chip.active{background:#0F172A;color:#FFF;border-color:#0F172A}
+.prod-chip:hover:not(.active){background:#F1F5F9;border-color:#CBD5E1}
+#sankeyWrap{width:100%;overflow:hidden}
+.sankey-tip{position:fixed;background:#0F172A;color:#FFF;padding:8px 12px;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:12px;pointer-events:none;z-index:9998;opacity:0;transition:opacity .1s;white-space:nowrap}
+.drill-sub-label{font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:600;color:#94A3B8;text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px}
+.ptbl{width:100%;border-collapse:collapse;font-family:'DM Sans',sans-serif;font-size:13px}
+.ptbl thead tr{background:#0F172A}
+.ptbl thead th{font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:600;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:.6px;padding:11px 16px;text-align:left;white-space:nowrap}
+.ptbl tbody tr{border-bottom:1px solid #F1F5F9;transition:background .1s}
+.ptbl tbody tr:hover{background:#F8FAFC}
+.ptbl tbody tr:last-child{border-bottom:none}
+.ptbl td{padding:10px 16px;color:#0F172A;white-space:nowrap}
+.ptbl td.n{font-family:'Fira Code',monospace;font-size:12px;text-align:right}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div>
+    <div class="header-title">Consumer Financial Complaints</div>
+    <div class="header-sub">Complaint ecosystem analysis across products, geographies &amp; response performance</div>
+  </div>
+  <div class="header-right">
+    <div class="hbadge">62,516 Records</div>
+    <div class="hbadge2">1,081 Companies</div>
+  </div>
+</header>
+
+<!-- TAB NAVIGATION -->
+<nav class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab(1)">Overview &amp; Trends</button>
+  <button class="tab-btn" onclick="switchTab(2)">Geographic Insights</button>
+  <button class="tab-btn" onclick="switchTab(3)">Product &amp; Issue Analysis</button>
+  <button class="tab-btn" onclick="switchTab(4)">Company Performance</button>
+</nav>
+
+<!-- ══════════════════════════════════════════════════
+     DASHBOARD 1 — OVERVIEW & TRENDS
+═══════════════════════════════════════════════════ -->
+<section id="dash1" class="dash-section active">
+<div class="body">
+
+  <div class="sl">Executive KPIs</div>
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-strip ks-navy"><div class="kpi-strip-label">Total Complaints</div></div>
+      <div class="kpi-body"><div class="kpi-val fira">62,516</div><div class="kpi-delta dk">May 2017 – Aug 2023</div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-strip ks-sage"><div class="kpi-strip-label">Timely Response Rate</div></div>
+      <div class="kpi-body"><div class="kpi-val fira">93.8%</div><div class="kpi-delta dp">↑ 58,619 resolved on time</div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-strip ks-info"><div class="kpi-strip-label">Avg Response Time</div></div>
+      <div class="kpi-body"><div class="kpi-val fira">15.1 days</div><div class="kpi-delta dk">Median 15 · Max 30 days</div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-strip ks-warn"><div class="kpi-strip-label">Peak Complaint Year</div></div>
+      <div class="kpi-body"><div class="kpi-val fira">2022</div><div class="kpi-delta dn">↑ +16.2% vs 2021</div></div>
+    </div>
+  </div>
+
+  <div class="sl">Volume &amp; Response Distribution</div>
+  <div class="grid g32">
+    <div class="card">
+      <div class="card-title"><span class="ct-dot"></span>Yearly complaint volume with YoY change</div>
+      <div class="cw" style="height:228px"><canvas id="yearlyChart" role="img" aria-label="Bar chart of yearly complaint volume from 2017 to 2023">2017:5394, 2018:7872, 2019:7075, 2020:8942, 2021:11149, 2022:12953, 2023:9131</canvas></div>
+      <div class="chart-note">2023 = partial year (Jan–Aug only)</div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ct-dot"></span>Company response to consumer</div>
+      <div class="legend">
+        <div class="li"><span class="ls" style="background:#0F172A"></span>Closed w/ explanation (65.7%)</div>
+        <div class="li"><span class="ls" style="background:#059669"></span>Monetary relief (23.5%)</div>
+        <div class="li"><span class="ls" style="background:#0EA5E9"></span>Non-monetary relief (8.4%)</div>
+        <div class="li"><span class="ls" style="background:#EAB308"></span>In progress (2.4%)</div>
+      </div>
+      <div class="cw" style="height:178px"><canvas id="responseDonut" role="img" aria-label="Donut chart of company response types">65.7% closed with explanation</canvas></div>
+    </div>
+  </div>
+
+  <div class="sl">Monthly Trend Analysis</div>
+  <div class="grid g1">
+    <div class="card-elevated">
+      <div class="card-title"><span class="ct-dot"></span>Monthly complaint volume — May 2017 to August 2023</div>
+      <div class="cw" style="height:165px"><canvas id="monthlyChart" role="img" aria-label="Line chart of monthly complaint counts">Rising from ~700/month in 2017 to 1100+ in 2022-2023</canvas></div>
+    </div>
+  </div>
+
+  <div class="sl">Product &amp; Channel Breakdown</div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="card-title"><span class="ct-dot"></span>Complaints by financial product</div>
+      <div class="cw" style="height:238px"><canvas id="productChart" role="img" aria-label="Horizontal bar chart of complaints by product">Checking/savings 24814, Credit card 16197, Credit reporting 7710</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ct-dot"></span>Timely response rate by submission channel</div>
+      <div class="legend">
+        <div class="li"><span class="ls" style="background:#059669"></span>High (≥97%)</div>
+        <div class="li"><span class="ls" style="background:#0EA5E9"></span>Medium (93–97%)</div>
+        <div class="li"><span class="ls" style="background:#EF4444"></span>Low (&lt;93%)</div>
+      </div>
+      <div class="cw" style="height:206px"><canvas id="channelChart" role="img" aria-label="Horizontal bar chart of timely response by channel">Email 100%, Fax 99.6%, Web Referral 87.8%</canvas></div>
+    </div>
+  </div>
+
+  <div class="sl">Geographic, Company Size &amp; Response Time</div>
+  <div class="grid g3">
+    <div class="card">
+      <div class="card-title"><span class="ct-dot"></span>Complaints by US census region</div>
+      <div class="cw" style="height:175px"><canvas id="regionChart" role="img" aria-label="Bar chart by US region">South 23152, West 20027, Northeast 12674, Midwest 6663</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ct-dot"></span>Company size vs complaint load</div>
+      <div class="cw" style="height:175px"><canvas id="sizeChart" role="img" aria-label="Bar chart by company size tier">Large 53594, Medium 8922</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ct-dot"></span>Response time distribution (days)</div>
+      <div class="cw" style="height:175px"><canvas id="rtChart" role="img" aria-label="Bar chart of response time distribution">0-5:11887, 6-10:9913, 11-15:10255, 16-20:10086, 21-25:10246, 26-30:10129</canvas></div>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     DASHBOARD 2 — GEOGRAPHIC INSIGHTS
+═══════════════════════════════════════════════════ -->
+<section id="dash2" class="dash-section">
+<div class="body">
+
+  <div class="sl">Geographic KPIs</div>
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-strip ks-navy"><div class="kpi-strip-label">Top Complaint State</div></div>
+      <div class="kpi-body"><div class="kpi-value">California</div><div class="kpi-delta dn">13,709 complaints · 21.9%</div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-strip ks-error"><div class="kpi-strip-label">Highest Volume Region</div></div>
+      <div class="kpi-body"><div class="kpi-value">South</div><div class="kpi-delta dn">23,152 complaints · 37.0%</div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-strip ks-warn"><div class="kpi-strip-label">Total Unresolved</div></div>
+      <div class="kpi-body"><div class="kpi-value">1,494</div><div class="kpi-delta dn">In Progress · 2.4% of total</div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-strip ks-sage"><div class="kpi-strip-label">Midwest YoY Surge</div></div>
+      <div class="kpi-body"><div class="kpi-value">+54.9%</div><div class="kpi-delta dn">↑ 2021→2022 · Highest region</div></div>
+    </div>
+  </div>
+
+  <!-- MAP + REGION SUMMARY -->
+  <div class="sl">Interactive Complaint Density Map</div>
+  <div class="grid g23">
+
+    <div class="card">
+      <div class="card-title"><span class="ct-dot"></span>Complaint density by state</div>
+      <div class="map-controls">
+        <span class="map-ctrl-label">Metric:</span>
+        <button class="map-btn active" id="btn-total" onclick="switchMapMetric('total')">Total complaints</button>
+        <button class="map-btn" id="btn-unres" onclick="switchMapMetric('unresolved_pct')">Unresolved %</button>
+        <button class="map-btn" id="btn-timely" onclick="switchMapMetric('timely_pct')">Timely response %</button>
+      </div>
+      <div id="us-map" role="img" aria-label="Interactive choropleth map of US states colored by complaint density"></div>
+      <div class="map-legend" id="map-legend-bar">
+        <span class="map-legend-label" id="map-leg-lo">Low</span>
+        <div class="map-legend-bar" id="map-grad-bar"></div>
+        <span class="map-legend-label" id="map-leg-hi">High</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="ct-dot"></span>Region &amp; division breakdown</div>
+      <div class="cw" style="height:172px"><canvas id="regionBarChart" role="img" aria-label="Bar chart of complaints by census region">South 23152, West 20027, Northeast 12674, Midwest 6663</canvas></div>
+      <div style="margin-top:16px">
+        <div class="card-title" style="margin-bottom:10px"><span class="ct-dot"></span>Census division ranking</div>
+        <div class="cw" style="height:180px"><canvas id="divisionChart" role="img" aria-label="Horizontal bar chart of complaints by census division">South Atlantic 16336, Pacific 16080, Middle Atlantic 8782</canvas></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- REGIONAL TRENDS -->
+  <div class="sl">Regional Year-over-Year Trend Analysis</div>
+  <div class="grid g1">
+    <div class="card-elevated">
+      <div class="card-title"><span class="ct-dot"></span>Annual complaint trend by census region — 2017 to 2023</div>
+      <div class="legend">
+        <div class="li"><span class="ls" style="background:#EF4444"></span>South</div>
+        <div class="li"><span class="ls" style="background:#0EA5E9"></span>West</div>
+        <div class="li"><span class="ls" style="background:#059669"></span>Northeast</div>
+        <div class="li"><span class="ls" style="background:#EAB308"></span>Midwest</div>
+      </div>
+      <div class="cw" style="height:200px"><canvas id="regionalTrendChart" role="img" aria-label="Multi-line chart showing annual complaints by region from 2017 to 2023">South grows from 2147 to 4768, West from 1620 to 4073, Northeast from 1046 to 2605, Midwest from 581 to 1507</canvas></div>
+    </div>
+  </div>
+
+  <!-- TOP STATES + UNRESOLVED -->
+  <div class="sl">State Performance Analysis</div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="card-title"><span class="ct-dot"></span>Top 15 states by complaint volume</div>
+      <div class="cw" style="height:290px"><canvas id="topStatesChart" role="img" aria-label="Horizontal bar chart of top 15 states by complaints">California 13709, Florida 6488, Texas 4686, New York 4442</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ct-dot"></span>Unresolved complaints concentration (top states)</div>
+      <div class="cw" style="height:290px"><canvas id="unresolvedChart" role="img" aria-label="Bar chart of unresolved complaint counts in top states">CA 297, FL 185, TX 123, NY 95</canvas></div>
+    </div>
+  </div>
+
+  <!-- STATE TABLE -->
+  <div class="sl">Full State-Wise Breakdown</div>
+  <div class="card" style="padding:0">
+    <div class="state-table-wrap">
+      <table class="state-table" id="stateTable">
+        <thead>
+          <tr>
+            <th onclick="sortTable(0)" title="Sort by rank">#</th>
+            <th onclick="sortTable(1)" title="Sort by state">State</th>
+            <th onclick="sortTable(2)" title="Sort by region">Region</th>
+            <th onclick="sortTable(3)" title="Sort by complaints">Complaints ↓</th>
+            <th onclick="sortTable(4)" title="Sort by unresolved">Unresolved</th>
+            <th onclick="sortTable(5)" title="Sort by untimely">Untimely</th>
+            <th onclick="sortTable(6)" title="Sort by timely %">Timely %</th>
+            <th onclick="sortTable(7)" title="Sort by avg response time">Avg RT (days)</th>
+            <th title="Volume bar">Volume</th>
+          </tr>
+        </thead>
+        <tbody id="stateTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- DASHBOARD 3 -->
+<section id="dash3" class="dash-section">
+<div class="body">
+
+  <div class="sl">Product &amp; Issue KPIs</div>
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-strip ks-navy"><div class="kpi-strip-label">Top Product</div></div>
+      <div class="kpi-body"><div class="kpi-value" style="font-size:22px">Checking / Savings</div><div class="kpi-delta dn">24,814 complaints &nbsp;·&nbsp; 39.7% share</div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-strip ks-error"><div class="kpi-strip-label">Top Issue</div></div>
+      <div class="kpi-body"><div class="kpi-value" style="font-size:22px">Managing Account</div><div class="kpi-delta dn">15,109 complaints &nbsp;·&nbsp; 24.2% share</div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-strip ks-warn"><div class="kpi-strip-label">Highest Unresolved Product</div></div>
+      <div class="kpi-body"><div class="kpi-value" style="font-size:22px">Checking Acct</div><div class="kpi-delta dn">710 in-progress &nbsp;·&nbsp; 47.5% of all unresolved</div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-strip ks-sage"><div class="kpi-strip-label">Fastest Growing 2017–2022</div></div>
+      <div class="kpi-body"><div class="kpi-value" style="font-size:22px">Money Transfer</div><div class="kpi-delta dp">↑ +634% (141 → 1,035 complaints)</div></div>
+    </div>
+  </div>
+
+  <div class="sl">Product Volume &amp; Risk Overview</div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="card-title"><span class="ct-dot"></span>Total complaints by product</div>
+      <div class="cw" style="height:240px"><canvas id="d3prodVolChart" role="img" aria-label="Horizontal bar chart of total complaints by financial product"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ct-dot"></span>Unresolved &amp; untimely by product</div>
+      <div class="legend">
+        <div class="li"><span class="ls" style="background:rgba(239,68,68,.85)"></span>Unresolved (in progress)</div>
+        <div class="li"><span class="ls" style="background:rgba(234,179,8,.75)"></span>Untimely responses</div>
+      </div>
+      <div class="cw" style="height:208px"><canvas id="d3riskChart" role="img" aria-label="Grouped bar chart of unresolved and untimely complaints by product"></canvas></div>
+    </div>
+  </div>
+
+  <div class="sl">Interactive Product Drill-Through</div>
+  <div class="card">
+    <div class="card-title"><span class="ct-dot"></span>Select a product to explore sub-products &amp; top issues</div>
+    <div class="prod-selector" id="prodSelector"></div>
+    <div class="grid g2" style="margin-bottom:0">
+      <div>
+        <div class="drill-sub-label">Sub-product breakdown</div>
+        <div class="cw" style="height:205px"><canvas id="drillSubprodChart" role="img" aria-label="Sub-product donut chart for selected product"></canvas></div>
+      </div>
+      <div>
+        <div class="drill-sub-label">Top complaint issues</div>
+        <div class="cw" style="height:205px"><canvas id="drillIssueChart" role="img" aria-label="Top issues bar chart for selected product"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sl">Product → Issue Flow (Sankey Diagram)</div>
+  <div class="card-elevated">
+    <div class="card-title"><span class="ct-dot"></span>How complaints flow from the 6 largest products into issue categories</div>
+    <div id="sankeyWrap"></div>
+  </div>
+
+  <div class="sl">Issue Trend &amp; Moving Average Analysis</div>
+  <div class="grid g2">
+    <div class="card-elevated">
+      <div class="card-title"><span class="ct-dot"></span>Top 5 issues — yearly trend</div>
+      <div class="legend">
+        <div class="li"><span class="ls" style="background:#0F172A"></span>Managing account</div>
+        <div class="li"><span class="ls" style="background:#EF4444"></span>Fraud or scam</div>
+        <div class="li"><span class="ls" style="background:#0EA5E9"></span>Incorrect info</div>
+        <div class="li"><span class="ls" style="background:#059669"></span>Problem w/ purchase</div>
+        <div class="li"><span class="ls" style="background:#EAB308"></span>Trouble w/ payment</div>
+      </div>
+      <div class="cw" style="height:190px"><canvas id="issueTrendChart" role="img" aria-label="Multi-line chart of top 5 issues yearly trend from 2017 to 2023"></canvas></div>
+    </div>
+    <div class="card-elevated">
+      <div class="card-title"><span class="ct-dot"></span>Product monthly trends — 3-month moving average</div>
+      <div class="legend">
+        <div class="li"><span class="ls" style="background:#0F172A"></span>Checking</div>
+        <div class="li"><span class="ls" style="background:#0EA5E9"></span>Credit Card</div>
+        <div class="li"><span class="ls" style="background:#059669"></span>Credit Reporting</div>
+        <div class="li"><span class="ls" style="background:#EAB308"></span>Mortgage</div>
+        <div class="li"><span class="ls" style="background:#EF4444"></span>Money Transfer</div>
+      </div>
+      <div class="cw" style="height:190px"><canvas id="trendMaChart" role="img" aria-label="Multi-line chart of product complaint trends with 3-month moving average"></canvas></div>
+    </div>
+  </div>
+
+  <div class="sl">Product Performance Summary Table</div>
+  <div class="card" style="padding:0;overflow:hidden;border-radius:8px">
+    <table class="ptbl">
+      <thead><tr>
+        <th>Product</th>
+        <th style="text-align:right">Complaints</th>
+        <th style="text-align:right">Share</th>
+        <th style="text-align:right">Unresolved</th>
+        <th style="text-align:right">Untimely</th>
+        <th>Top Issue</th>
+        <th style="text-align:right">2021→2022 Growth</th>
+      </tr></thead>
+      <tbody id="prodTableBody"></tbody>
+    </table>
+  </div>
+
+</div>
+</section>
+<div class="sankey-tip" id="sankeyTip"></div>
+
+<!-- ══════════════════════════════════════════════════
+     DASHBOARD 4 — COMPANY PERFORMANCE & ACCOUNTABILITY
+═══════════════════════════════════════════════════ -->
+<section id="dash4" class="dash-section">
+<div class="body">
+
+  <div class="sl">Company KPIs</div>
+  <div class="kpi-grid" style="grid-template-columns:repeat(5,1fr)">
+    <div class="kpi-card">
+      <div class="kpi-strip ks-navy"><div class="kpi-strip-label">Total Companies</div></div>
+      <div class="kpi-body"><div class="kpi-value" id="c4-total-companies" style="font-family:'Fira Code',monospace;font-size:28px;font-weight:500;color:#0F172A">—</div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-strip ks-info"><div class="kpi-strip-label">Total Complaints</div></div>
+      <div class="kpi-body"><div class="kpi-value" id="c4-total-complaints" style="font-family:'Fira Code',monospace;font-size:28px;font-weight:500;color:#0F172A">—</div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-strip ks-sage"><div class="kpi-strip-label">Avg Timely Response</div></div>
+      <div class="kpi-body"><div class="kpi-value" id="c4-avg-timely" style="font-family:'Fira Code',monospace;font-size:28px;font-weight:500;color:#0F172A">—</div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-strip ks-warn"><div class="kpi-strip-label">Avg Response Time</div></div>
+      <div class="kpi-body"><div class="kpi-value" id="c4-avg-days" style="font-family:'Fira Code',monospace;font-size:28px;font-weight:500;color:#0F172A">—</div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-strip ks-error"><div class="kpi-strip-label">Need Attention</div></div>
+      <div class="kpi-body"><div class="kpi-value" id="c4-attention" style="font-family:'Fira Code',monospace;font-size:28px;font-weight:500;color:#0F172A">—</div><div class="kpi-delta dn" id="c4-attention-sub"></div></div>
+    </div>
+  </div>
+
+  <div class="sl">Analytics Overview</div>
+  <div class="grid g3">
+    <div class="card">
+      <div class="card-title"><span class="ct-dot"></span>Response rate distribution</div>
+      <div class="cw" style="height:220px"><canvas id="c4DistChart" role="img" aria-label="Bar chart of timely response rate distribution across companies"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ct-dot"></span>Complaints vs market share</div>
+      <div class="cw" style="height:220px"><canvas id="c4ScatterChart" role="img" aria-label="Scatter plot of complaint count vs market share percentage"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ct-dot"></span>Enforcement history comparison</div>
+      <div class="cw" style="height:220px"><canvas id="c4EnforceChart" role="img" aria-label="Grouped bar chart comparing enforcement vs no-enforcement companies"></canvas></div>
+    </div>
+  </div>
+
+  <div class="sl">Top 50 Companies by Complaint Volume</div>
+  <div class="card" style="padding:0;overflow:hidden;border-radius:8px">
+    <div style="padding:14px 18px;border-bottom:1px solid #F1F5F9;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <span style="font-family:'DM Sans',sans-serif;font-size:12px;color:#94A3B8;text-transform:uppercase;letter-spacing:.4px">Sort by</span>
+      <select id="c4SortCol" onchange="c4Sort()" style="font-family:'DM Sans',sans-serif;font-size:12px;border:1px solid #E2E8F0;border-radius:4px;padding:4px 8px;color:#0F172A;background:#F8FAFC">
+        <option value="Complaint_Count">Complaint count</option>
+        <option value="Timely_Response_Rate">Timely response rate</option>
+        <option value="Avg_Response_Time_Days">Avg response time</option>
+        <option value="Market_Share_Percent">Market share</option>
+        <option value="Reputation_Score">Reputation score</option>
+      </select>
+      <select id="c4SortDir" onchange="c4Sort()" style="font-family:'DM Sans',sans-serif;font-size:12px;border:1px solid #E2E8F0;border-radius:4px;padding:4px 8px;color:#0F172A;background:#F8FAFC">
+        <option value="desc">Highest first</option>
+        <option value="asc">Lowest first</option>
+      </select>
+      <span style="margin-left:auto;font-family:'Fira Code',monospace;font-size:11px;color:#94A3B8" id="c4PageInfo">—</span>
+      <button onclick="c4Page(-1)" id="c4BtnPrev" style="font-family:'DM Sans',sans-serif;font-size:12px;padding:4px 12px;border:1px solid #E2E8F0;border-radius:4px;background:#F8FAFC;color:#64748B;cursor:pointer" disabled>← Prev</button>
+      <button onclick="c4Page(1)" id="c4BtnNext" style="font-family:'DM Sans',sans-serif;font-size:12px;padding:4px 12px;border:1px solid #E2E8F0;border-radius:4px;background:#F8FAFC;color:#64748B;cursor:pointer">Next →</button>
+    </div>
+    <table class="ptbl">
+      <thead><tr>
+        <th>#</th>
+        <th>Company ID</th>
+        <th>Size Tier</th>
+        <th style="text-align:right">Complaints</th>
+        <th style="text-align:right">Market Share</th>
+        <th style="text-align:right">Timely Resp %</th>
+        <th style="text-align:right">Avg RT (days)</th>
+        <th style="text-align:right">Reputation</th>
+        <th>Enforcement</th>
+        <th>Flag</th>
+      </tr></thead>
+      <tbody id="c4TableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="sl">Top 10 Worst — Complaints per 1% Market Share</div>
+  <div class="card" style="padding:0;overflow:hidden;border-radius:8px">
+    <table class="ptbl">
+      <thead><tr>
+        <th>Rank</th>
+        <th>Company ID</th>
+        <th>Size Tier</th>
+        <th style="text-align:right">Complaints / 1% Share</th>
+        <th style="text-align:right">Complaints</th>
+        <th style="text-align:right">Market Share</th>
+        <th style="text-align:right">Timely Resp %</th>
+        <th>Enforcement</th>
+        <th>Flag</th>
+      </tr></thead>
+      <tbody id="c4Top10Body"></tbody>
+    </table>
+  </div>
+
+</div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-left">Consumer Financial Complaints · 62,516 records · 51 states/territories · May 2017 – August 2023</div>
+  <div class="footer-brand"><span>DsquaredLabs</span></div>
+</footer>
+
+<!-- TOOLTIP for map -->
+<div class="map-tooltip" id="mapTooltip"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-sankey@0.12.3/dist/d3-sankey.min.js"></script>
+<script>
+/* ── SHARED CONFIG ─────────────────────────────────── */
+Chart.defaults.font.family="'DM Sans',sans-serif";
+Chart.defaults.font.size=12;
+Chart.defaults.color='#64748B';
+
+const GRID={color:'#F1F5F9',drawBorder:false};
+const TICKS={color:'#94A3B8',font:{family:"'DM Sans',sans-serif",size:11}};
+const TIP={
+  backgroundColor:'#0F172A',titleColor:'#FFF',bodyColor:'rgba(255,255,255,.75)',
+  titleFont:{family:"'Plus Jakarta Sans',sans-serif",size:12,weight:'600'},
+  bodyFont:{family:"'DM Sans',sans-serif",size:12},padding:11,cornerRadius:6,displayColors:false
+};
+
+/* ── TAB SWITCHING ─────────────────────────────────── */
+let dash2Ready=false;
+let dash3Ready=false;
+let dash4Ready=false;
+function switchTab(n){
+  document.querySelectorAll('.dash-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('dash'+n).classList.add('active');
+  document.querySelectorAll('.tab-btn')[n-1].classList.add('active');
+  if(n===2&&!dash2Ready){dash2Ready=true;initDash2();}
+  if(n===3&&!dash3Ready){dash3Ready=true;initDash3();}
+  if(n===4&&!dash4Ready){dash4Ready=true;initDash4();}
+}
+
+/* ══════════════════════════════════════════════════
+   DASHBOARD 1 CHARTS
+═══════════════════════════════════════════════════ */
+new Chart(document.getElementById('yearlyChart'),{
+  type:'bar',
+  data:{
+    labels:['2017','2018','2019','2020','2021','2022','2023*'],
+    datasets:[{data:[5394,7872,7075,8942,11149,12953,9131],
+      backgroundColor:['#CBD5E1','#94A3B8','#94A3B8','#64748B','#475569','#0F172A','#0EA5E9'],
+      borderRadius:5,borderSkipped:false}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{
+      title:i=>`Year ${i[0].label}`,
+      label:c=>` ${parseInt(c.raw).toLocaleString()} complaints`,
+      afterLabel:c=>{const y=[null,'↑ +45.9%','↓ −10.1%','↑ +26.4%','↑ +24.7%','↑ +16.2%','Partial year'];return y[c.dataIndex]?` ${y[c.dataIndex]}`:'';}
+    }}},
+    scales:{
+      x:{grid:{display:false},ticks:{...TICKS,font:{family:"'DM Sans',sans-serif",size:12}}},
+      y:{grid:GRID,ticks:{...TICKS,maxTicksLimit:5,callback:v=>(v/1000).toFixed(0)+'k'},border:{display:false}}
+    }
+  }
+});
+
+new Chart(document.getElementById('responseDonut'),{
+  type:'doughnut',
+  data:{
+    labels:['Closed w/ explanation','Monetary relief','Non-monetary relief','In progress'],
+    datasets:[{data:[41044,14697,5273,1494],backgroundColor:['#0F172A','#059669','#0EA5E9','#EAB308'],borderWidth:4,borderColor:'#FFF',hoverOffset:8}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,cutout:'68%',
+    plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{label:c=>` ${c.label}: ${parseInt(c.raw).toLocaleString()}`,afterLabel:c=>` ${(c.raw/62516*100).toFixed(1)}% of total`}}}
+  }
+});
+
+const MR = [{y:2017,m:5,c:727},{y:2017,m:6,c:689},{y:2017,m:7,c:709},{y:2017,m:8,c:667},{y:2017,m:9,c:608},{y:2017,m:10,c:675},{y:2017,m:11,c:659},{y:2017,m:12,c:635},{y:2018,m:1,c:689},{y:2018,m:2,c:618},{y:2018,m:3,c:738},{y:2018,m:4,c:835},{y:2018,m:5,c:826},{y:2018,m:6,c:630},{y:2018,m:7,c:670},{y:2018,m:8,c:646},{y:2018,m:9,c:644},{y:2018,m:10,c:699},{y:2018,m:11,c:489},{y:2018,m:12,c:400},{y:2019,m:1,c:438},{y:2019,m:2,c:293},{y:2019,m:3,c:466},{y:2019,m:4,c:691},{y:2019,m:5,c:634},{y:2019,m:6,c:621},{y:2019,m:7,c:690},{y:2019,m:8,c:706},{y:2019,m:9,c:674},{y:2019,m:10,c:661},{y:2019,m:11,c:579},{y:2019,m:12,c:622},{y:2020,m:1,c:654},{y:2020,m:2,c:601},{y:2020,m:3,c:627},{y:2020,m:4,c:772},{y:2020,m:5,c:649},{y:2020,m:6,c:731},{y:2020,m:7,c:676},{y:2020,m:8,c:734},{y:2020,m:9,c:809},{y:2020,m:10,c:882},{y:2020,m:11,c:836},{y:2020,m:12,c:972},{y:2021,m:1,c:910},{y:2021,m:2,c:964},{y:2021,m:3,c:1122},{y:2021,m:4,c:938},{y:2021,m:5,c:845},{y:2021,m:6,c:912},{y:2021,m:7,c:939},{y:2021,m:8,c:924},{y:2021,m:9,c:840},{y:2021,m:10,c:880},{y:2021,m:11,c:919},{y:2021,m:12,c:940},{y:2022,m:1,c:979},{y:2022,m:2,c:952},{y:2022,m:3,c:1114},{y:2022,m:4,c:1074},{y:2022,m:5,c:971},{y:2022,m:6,c:936},{y:2022,m:7,c:1028},{y:2022,m:8,c:1282},{y:2022,m:9,c:1187},{y:2022,m:10,c:1139},{y:2022,m:11,c:1150},{y:2022,m:12,c:1124},{y:2023,m:1,c:1198},{y:2023,m:2,c:1082},{y:2023,m:3,c:1217},{y:2023,m:4,c:1049},{y:2023,m:5,c:1096},{y:2023,m:6,c:1015},{y:2023,m:7,c:1743},{y:2023,m:8,c:776}];
+const MN=['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+new Chart(document.getElementById('monthlyChart'),{
+  type:'line',
+  data:{
+    labels:MR.map(d=>(d.m===1||d.m===7)?`${d.y} ${MN[d.m]}`:''),
+    datasets:[{data:MR.map(d=>d.c),borderColor:'#059669',backgroundColor:'rgba(5,150,105,.05)',fill:true,tension:.4,borderWidth:2,pointRadius:0,pointHoverRadius:5,pointHoverBackgroundColor:'#059669',pointHoverBorderColor:'#FFF',pointHoverBorderWidth:2}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{title:i=>{const d=MR[i[0].dataIndex];return`${d.y} ${MN[d.m]}`},label:c=>` ${parseInt(c.raw).toLocaleString()} complaints`}}},
+    scales:{x:{grid:{display:false},ticks:{...TICKS,maxRotation:0,autoSkip:false}},y:{grid:GRID,ticks:{...TICKS,maxTicksLimit:4},min:0,border:{display:false}}}
+  }
+});
+
+new Chart(document.getElementById('productChart'),{
+  type:'bar',
+  data:{
+    labels:['Checking / savings acct','Credit card / prepaid card','Credit reporting / repair','Mortgage','Money transfer / virtual','Debt collection','Vehicle loan or lease','Payday / personal loan','Student loan'],
+    datasets:[{data:[24814,16197,7710,6601,3453,2736,633,333,39],backgroundColor:[24814,16197,7710,6601,3453,2736,633,333,39].map(v=>v>15000?'#0F172A':v>6000?'#334155':v>2000?'#64748B':'#CBD5E1'),borderRadius:3,borderSkipped:false}]
+  },
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{label:c=>` ${parseInt(c.raw).toLocaleString()} complaints`,afterLabel:c=>` ${(c.raw/62516*100).toFixed(1)}% share`}}},
+    scales:{x:{grid:GRID,ticks:{...TICKS,maxTicksLimit:4,callback:v=>(v/1000).toFixed(0)+'k'},border:{display:false}},y:{grid:{display:false},ticks:{...TICKS,font:{family:"'DM Sans',sans-serif",size:11}}}}
+  }
+});
+
+new Chart(document.getElementById('channelChart'),{
+  type:'bar',
+  data:{
+    labels:['Web Referral','Web','Phone','Referral','Postal mail','Fax','Email'],
+    datasets:[{data:[87.8,92.9,93.5,96.9,97.3,99.6,100.0],backgroundColor:[87.8,92.9,93.5,96.9,97.3,99.6,100.0].map(v=>v>=97?'#059669':v>=93?'#0EA5E9':'#EF4444'),borderRadius:3,borderSkipped:false}]
+  },
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{label:c=>` ${c.parsed.x.toFixed(1)}% timely responses`}}},
+    scales:{x:{grid:GRID,ticks:{...TICKS,callback:v=>v+'%'},min:80,max:101,border:{display:false}},y:{grid:{display:false},ticks:{...TICKS,font:{family:"'DM Sans',sans-serif",size:11}}}}
+  }
+});
+
+new Chart(document.getElementById('regionChart'),{
+  type:'bar',
+  data:{labels:['South','West','Northeast','Midwest'],datasets:[{data:[23152,20027,12674,6663],backgroundColor:['#0F172A','#334155','#64748B','#94A3B8'],borderRadius:4,borderSkipped:false}]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{label:c=>` ${parseInt(c.raw).toLocaleString()} complaints`,afterLabel:c=>` ${(c.raw/62516*100).toFixed(1)}% of total`}}},
+    scales:{x:{grid:{display:false},ticks:TICKS},y:{grid:GRID,ticks:{...TICKS,maxTicksLimit:4,callback:v=>(v/1000).toFixed(0)+'k'},border:{display:false}}}
+  }
+});
+
+new Chart(document.getElementById('sizeChart'),{
+  type:'bar',
+  data:{labels:['Medium\n(20–50)','Large\n(50–100)'],datasets:[{data:[8922,53594],backgroundColor:['#0EA5E9','#0F172A'],borderRadius:4,borderSkipped:false}]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{title:i=>`${i[0].label.replace('\n',' ')} complaints/company`,label:c=>` ${parseInt(c.raw).toLocaleString()} total complaints`,afterLabel:c=>` ${(c.raw/62516*100).toFixed(1)}% of dataset`}}},
+    scales:{x:{grid:{display:false},ticks:{...TICKS,maxRotation:0}},y:{grid:GRID,ticks:{...TICKS,maxTicksLimit:4,callback:v=>(v/1000).toFixed(0)+'k'},border:{display:false}}}
+  }
+});
+
+new Chart(document.getElementById('rtChart'),{
+  type:'bar',
+  data:{labels:['0–5','6–10','11–15','16–20','21–25','26–30'],datasets:[{data:[11887,9913,10255,10086,10246,10129],backgroundColor:['#059669','#22C55E','#EAB308','#F97316','#EF4444','#DC2626'],borderRadius:3,borderSkipped:false}]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{title:i=>`${i[0].label} days response window`,label:c=>` ${parseInt(c.raw).toLocaleString()} complaints`}}},
+    scales:{x:{grid:{display:false},ticks:{...TICKS,font:{family:"'DM Sans',sans-serif",size:11}}},y:{grid:GRID,ticks:{...TICKS,maxTicksLimit:4,callback:v=>(v/1000).toFixed(0)+'k'},border:{display:false}}}
+  }
+});
+
+/* ══════════════════════════════════════════════════
+   DASHBOARD 2 DATA
+═══════════════════════════════════════════════════ */
+const STATE_DATA = {
+  "AK":{"total":110,"unresolved":1,"untimely":3,"avg_rt":13.3,"region":"West","timely_pct":96.4,"unresolved_pct":0.9},
+  "AL":{"total":269,"unresolved":4,"untimely":9,"avg_rt":14.7,"region":"South","timely_pct":95.2,"unresolved_pct":1.5},
+  "AR":{"total":266,"unresolved":9,"untimely":11,"avg_rt":14.8,"region":"South","timely_pct":92.5,"unresolved_pct":3.4},
+  "AZ":{"total":1516,"unresolved":31,"untimely":64,"avg_rt":15.0,"region":"West","timely_pct":93.7,"unresolved_pct":2.0},
+  "CA":{"total":13709,"unresolved":297,"untimely":599,"avg_rt":15.0,"region":"West","timely_pct":93.5,"unresolved_pct":2.2},
+  "CO":{"total":576,"unresolved":6,"untimely":21,"avg_rt":15.2,"region":"West","timely_pct":95.3,"unresolved_pct":1.0},
+  "CT":{"total":1097,"unresolved":30,"untimely":36,"avg_rt":14.9,"region":"Northeast","timely_pct":94.0,"unresolved_pct":2.7},
+  "DC":{"total":353,"unresolved":7,"untimely":13,"avg_rt":14.4,"region":"South","timely_pct":94.3,"unresolved_pct":2.0},
+  "DE":{"total":268,"unresolved":7,"untimely":7,"avg_rt":15.2,"region":"South","timely_pct":94.8,"unresolved_pct":2.6},
+  "FL":{"total":6488,"unresolved":185,"untimely":258,"avg_rt":15.0,"region":"South","timely_pct":93.2,"unresolved_pct":2.9},
+  "GA":{"total":2921,"unresolved":72,"untimely":89,"avg_rt":15.1,"region":"South","timely_pct":94.5,"unresolved_pct":2.5},
+  "HI":{"total":111,"unresolved":3,"untimely":2,"avg_rt":15.8,"region":"West","timely_pct":95.5,"unresolved_pct":2.7},
+  "IA":{"total":154,"unresolved":6,"untimely":8,"avg_rt":16.4,"region":"Midwest","timely_pct":90.9,"unresolved_pct":3.9},
+  "ID":{"total":122,"unresolved":2,"untimely":3,"avg_rt":15.2,"region":"West","timely_pct":95.9,"unresolved_pct":1.6},
+  "IL":{"total":2270,"unresolved":66,"untimely":89,"avg_rt":15.3,"region":"Midwest","timely_pct":93.2,"unresolved_pct":2.9},
+  "IN":{"total":316,"unresolved":11,"untimely":17,"avg_rt":15.5,"region":"Midwest","timely_pct":91.1,"unresolved_pct":3.5},
+  "KS":{"total":311,"unresolved":4,"untimely":13,"avg_rt":15.0,"region":"Midwest","timely_pct":94.5,"unresolved_pct":1.3},
+  "KY":{"total":157,"unresolved":3,"untimely":7,"avg_rt":15.1,"region":"South","timely_pct":93.6,"unresolved_pct":1.9},
+  "LA":{"total":246,"unresolved":3,"untimely":5,"avg_rt":15.1,"region":"South","timely_pct":96.7,"unresolved_pct":1.2},
+  "MA":{"total":2141,"unresolved":46,"untimely":76,"avg_rt":15.4,"region":"Northeast","timely_pct":94.3,"unresolved_pct":2.1},
+  "MD":{"total":1959,"unresolved":38,"untimely":68,"avg_rt":15.3,"region":"South","timely_pct":94.6,"unresolved_pct":1.9},
+  "ME":{"total":152,"unresolved":2,"untimely":1,"avg_rt":15.2,"region":"Northeast","timely_pct":98.0,"unresolved_pct":1.3},
+  "MI":{"total":1395,"unresolved":63,"untimely":43,"avg_rt":15.3,"region":"Midwest","timely_pct":92.4,"unresolved_pct":4.5},
+  "MN":{"total":382,"unresolved":9,"untimely":12,"avg_rt":14.9,"region":"Midwest","timely_pct":94.5,"unresolved_pct":2.4},
+  "MO":{"total":674,"unresolved":16,"untimely":15,"avg_rt":15.2,"region":"Midwest","timely_pct":95.4,"unresolved_pct":2.4},
+  "MS":{"total":141,"unresolved":1,"untimely":6,"avg_rt":15.7,"region":"South","timely_pct":95.0,"unresolved_pct":0.7},
+  "MT":{"total":70,"unresolved":1,"untimely":3,"avg_rt":14.5,"region":"West","timely_pct":94.3,"unresolved_pct":1.4},
+  "NC":{"total":1717,"unresolved":28,"untimely":60,"avg_rt":15.0,"region":"South","timely_pct":94.9,"unresolved_pct":1.6},
+  "ND":{"total":22,"unresolved":1,"untimely":1,"avg_rt":14.6,"region":"Midwest","timely_pct":90.9,"unresolved_pct":4.5},
+  "NE":{"total":83,"unresolved":2,"untimely":3,"avg_rt":15.6,"region":"Midwest","timely_pct":94.0,"unresolved_pct":2.4},
+  "NH":{"total":199,"unresolved":3,"untimely":4,"avg_rt":14.4,"region":"Northeast","timely_pct":96.5,"unresolved_pct":1.5},
+  "NJ":{"total":2664,"unresolved":58,"untimely":93,"avg_rt":15.1,"region":"Northeast","timely_pct":94.3,"unresolved_pct":2.2},
+  "NM":{"total":219,"unresolved":7,"untimely":4,"avg_rt":15.4,"region":"West","timely_pct":95.0,"unresolved_pct":3.2},
+  "NV":{"total":1221,"unresolved":28,"untimely":41,"avg_rt":14.9,"region":"West","timely_pct":94.3,"unresolved_pct":2.3},
+  "NY":{"total":4442,"unresolved":95,"untimely":198,"avg_rt":15.2,"region":"Northeast","timely_pct":93.4,"unresolved_pct":2.1},
+  "OH":{"total":731,"unresolved":9,"untimely":30,"avg_rt":14.9,"region":"Midwest","timely_pct":94.7,"unresolved_pct":1.2},
+  "OK":{"total":293,"unresolved":1,"untimely":11,"avg_rt":15.1,"region":"South","timely_pct":95.9,"unresolved_pct":0.3},
+  "OR":{"total":620,"unresolved":12,"untimely":32,"avg_rt":15.3,"region":"West","timely_pct":92.9,"unresolved_pct":1.9},
+  "PA":{"total":1676,"unresolved":57,"untimely":77,"avg_rt":15.1,"region":"Northeast","timely_pct":92.0,"unresolved_pct":3.4},
+  "RI":{"total":249,"unresolved":5,"untimely":10,"avg_rt":15.6,"region":"Northeast","timely_pct":94.0,"unresolved_pct":2.0},
+  "SC":{"total":822,"unresolved":29,"untimely":30,"avg_rt":15.3,"region":"South","timely_pct":92.8,"unresolved_pct":3.5},
+  "SD":{"total":34,"unresolved":0,"untimely":0,"avg_rt":16.3,"region":"Midwest","timely_pct":100.0,"unresolved_pct":0.0},
+  "TN":{"total":758,"unresolved":20,"untimely":26,"avg_rt":14.8,"region":"South","timely_pct":93.9,"unresolved_pct":2.6},
+  "TX":{"total":4686,"unresolved":123,"untimely":169,"avg_rt":15.1,"region":"South","timely_pct":93.8,"unresolved_pct":2.6},
+  "UT":{"total":201,"unresolved":2,"untimely":0,"avg_rt":15.3,"region":"West","timely_pct":99.0,"unresolved_pct":1.0},
+  "VA":{"total":1731,"unresolved":55,"untimely":67,"avg_rt":15.0,"region":"South","timely_pct":93.0,"unresolved_pct":3.2},
+  "VT":{"total":54,"unresolved":1,"untimely":2,"avg_rt":14.6,"region":"Northeast","timely_pct":94.4,"unresolved_pct":1.9},
+  "WA":{"total":1530,"unresolved":31,"untimely":54,"avg_rt":14.9,"region":"West","timely_pct":94.4,"unresolved_pct":2.0},
+  "WI":{"total":291,"unresolved":1,"untimely":10,"avg_rt":14.5,"region":"Midwest","timely_pct":96.2,"unresolved_pct":0.3},
+  "WV":{"total":77,"unresolved":2,"untimely":3,"avg_rt":14.4,"region":"South","timely_pct":93.5,"unresolved_pct":2.6},
+  "WY":{"total":22,"unresolved":1,"untimely":0,"avg_rt":15.5,"region":"West","timely_pct":95.5,"unresolved_pct":4.5}
+};
+const STATE_NAMES={
+  AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',
+  DE:'Delaware',DC:'Washington D.C.',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',
+  IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',
+  MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',
+  NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',
+  NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',
+  RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',
+  VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'
+};
+const FIPS={
+  '01':'AL','02':'AK','04':'AZ','05':'AR','06':'CA','08':'CO','09':'CT','10':'DE','11':'DC',
+  '12':'FL','13':'GA','15':'HI','16':'ID','17':'IL','18':'IN','19':'IA','20':'KS','21':'KY',
+  '22':'LA','23':'ME','24':'MD','25':'MA','26':'MI','27':'MN','28':'MS','29':'MO','30':'MT',
+  '31':'NE','32':'NV','33':'NH','34':'NJ','35':'NM','36':'NY','37':'NC','38':'ND','39':'OH',
+  '40':'OK','41':'OR','42':'PA','44':'RI','45':'SC','46':'SD','47':'TN','48':'TX','49':'UT',
+  '50':'VT','51':'VA','53':'WA','54':'WV','55':'WI','56':'WY'
+};
+
+let currentMapMetric='total';
+let mapSvg=null,mapPath=null,mapFeatures=null,mapColorScale=null;
+
+function switchMapMetric(metric){
+  currentMapMetric=metric;
+  document.querySelectorAll('.map-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('btn-'+{total:'total',unresolved_pct:'unres',timely_pct:'timely'}[metric]).classList.add('active');
+  if(mapSvg) updateMapColors();
+}
+
+function updateMapColors(){
+  const vals=Object.values(STATE_DATA).map(d=>d[currentMapMetric]);
+  let colorScale,legendLo,legendHi,gradColors;
+  if(currentMapMetric==='total'){
+    colorScale=d3.scaleQuantile().domain(vals).range(['#E2E8F0','#CBD5E1','#94A3B8','#64748B','#334155','#0F172A']);
+    legendLo='Few'; legendHi='Many';
+    gradColors='linear-gradient(to right,#E2E8F0,#CBD5E1,#94A3B8,#64748B,#334155,#0F172A)';
+  } else if(currentMapMetric==='unresolved_pct'){
+    colorScale=d3.scaleLinear().domain([0,1,2,3,4.5]).range(['#D1FAE5','#FEF9C3','#FEE2E2','#FECACA','#EF4444']);
+    legendLo='0% unresolved'; legendHi='4.5% unresolved';
+    gradColors='linear-gradient(to right,#D1FAE5,#FEF9C3,#FEE2E2,#EF4444)';
+  } else {
+    colorScale=d3.scaleLinear().domain([87,92,96,100]).range(['#EF4444','#FECACA','#D1FAE5','#059669']);
+    legendLo='87% timely'; legendHi='100% timely';
+    gradColors='linear-gradient(to right,#EF4444,#FECACA,#D1FAE5,#059669)';
+  }
+  document.getElementById('map-grad-bar').style.background=gradColors;
+  document.getElementById('map-leg-lo').textContent=legendLo;
+  document.getElementById('map-leg-hi').textContent=legendHi;
+  mapSvg.selectAll('path.state-path').transition().duration(300)
+    .attr('fill',d=>{
+      const abbr=FIPS[String(d.id).padStart(2,'0')];
+      const sd=STATE_DATA[abbr];
+      return sd?colorScale(sd[currentMapMetric]):'#F1F5F9';
+    });
+}
+
+/* ── DASHBOARD 2 INIT ──────────────────────────────── */
+function initDash2(){
+  /* Region bar chart */
+  new Chart(document.getElementById('regionBarChart'),{
+    type:'bar',
+    data:{
+      labels:['South','West','Northeast','Midwest'],
+      datasets:[{data:[23152,20027,12674,6663],backgroundColor:['#EF4444','#0EA5E9','#059669','#EAB308'],borderRadius:4,borderSkipped:false}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{label:c=>` ${parseInt(c.raw).toLocaleString()} complaints`,afterLabel:c=>` ${(c.raw/62516*100).toFixed(1)}% of total`}}},
+      scales:{x:{grid:{display:false},ticks:TICKS},y:{grid:GRID,ticks:{...TICKS,maxTicksLimit:4,callback:v=>(v/1000).toFixed(0)+'k'},border:{display:false}}}
+    }
+  });
+
+  /* Division horizontal bar */
+  new Chart(document.getElementById('divisionChart'),{
+    type:'bar',
+    data:{
+      labels:['South Atlantic','Pacific','Middle Atlantic','W South Central','E North Central','Mountain','New England','W North Central','E South Central'],
+      datasets:[{data:[16336,16080,8782,5491,5003,3947,3892,1660,1325],
+        backgroundColor:[16336,16080,8782,5491,5003,3947,3892,1660,1325].map(v=>v>12000?'#0F172A':v>7000?'#334155':v>4000?'#64748B':'#94A3B8'),
+        borderRadius:3,borderSkipped:false}]
+    },
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{label:c=>` ${parseInt(c.raw).toLocaleString()} complaints`}}},
+      scales:{x:{grid:GRID,ticks:{...TICKS,maxTicksLimit:4,callback:v=>(v/1000).toFixed(0)+'k'},border:{display:false}},y:{grid:{display:false},ticks:{...TICKS,font:{family:"'DM Sans',sans-serif",size:10}}}}
+    }
+  });
+
+  /* Regional trend */
+  const RY_LABELS = ['2017','2018','2019','2020','2021','2022','2023'];
+  new Chart(document.getElementById('regionalTrendChart'),{
+    type:'line',
+    data:{
+      labels:RY_LABELS,
+      datasets:[
+        {label:'South',data:[2147,3135,2669,3118,3829,4768,3486],borderColor:'#EF4444',backgroundColor:'rgba(239,68,68,.05)',fill:false,tension:.3,borderWidth:2.5,pointRadius:4,pointBackgroundColor:'#EF4444',pointBorderColor:'#FFF',pointBorderWidth:2},
+        {label:'West',data:[1620,2377,2151,3122,4009,4073,2675],borderColor:'#0EA5E9',backgroundColor:'rgba(14,165,233,.05)',fill:false,tension:.3,borderWidth:2.5,pointRadius:4,pointBackgroundColor:'#0EA5E9',pointBorderColor:'#FFF',pointBorderWidth:2},
+        {label:'Northeast',data:[1046,1531,1476,1843,2338,2605,1835],borderColor:'#059669',backgroundColor:'rgba(5,150,105,.05)',fill:false,tension:.3,borderWidth:2.5,pointRadius:4,pointBackgroundColor:'#059669',pointBorderColor:'#FFF',pointBorderWidth:2},
+        {label:'Midwest',data:[581,829,779,859,973,1507,1135],borderColor:'#EAB308',backgroundColor:'rgba(234,179,8,.05)',fill:false,tension:.3,borderWidth:2.5,pointRadius:4,pointBackgroundColor:'#EAB308',pointBorderColor:'#FFF',pointBorderWidth:2}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,...TIP,callbacks:{title:i=>`Year ${i[0].label}`,label:c=>` ${c.dataset.label}: ${parseInt(c.raw).toLocaleString()}`,displayColors:true}}},
+      scales:{x:{grid:{display:false},ticks:{...TICKS,font:{family:"'DM Sans',sans-serif",size:12}}},y:{grid:GRID,ticks:{...TICKS,maxTicksLimit:5,callback:v=>(v/1000).toFixed(1)+'k'},border:{display:false}}}
+    }
+  });
+
+  /* Top 15 states */
+  const TOP15=Object.entries(STATE_DATA).sort((a,b)=>b[1].total-a[1].total).slice(0,15);
+  const RCOL={'South':'#EF4444','West':'#0EA5E9','Northeast':'#059669','Midwest':'#EAB308'};
+  new Chart(document.getElementById('topStatesChart'),{
+    type:'bar',
+    data:{
+      labels:TOP15.map(([k])=>k),
+      datasets:[{data:TOP15.map(([,v])=>v.total),backgroundColor:TOP15.map(([,v])=>RCOL[v.region]||'#94A3B8'),borderRadius:3,borderSkipped:false}]
+    },
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{title:i=>`${TOP15[i[0].dataIndex][0]} — ${STATE_NAMES[TOP15[i[0].dataIndex][0]]}`,label:c=>` ${parseInt(c.raw).toLocaleString()} complaints`,afterLabel:c=>` Region: ${TOP15[c.dataIndex][1].region}`}}},
+      scales:{x:{grid:GRID,ticks:{...TICKS,maxTicksLimit:4,callback:v=>(v/1000).toFixed(0)+'k'},border:{display:false}},y:{grid:{display:false},ticks:{...TICKS,font:{family:"'Fira Code',monospace",size:12}}}}
+    }
+  });
+
+  /* Unresolved chart */
+  const UNRES=Object.entries(STATE_DATA).sort((a,b)=>b[1].unresolved-a[1].unresolved).slice(0,12);
+  new Chart(document.getElementById('unresolvedChart'),{
+    type:'bar',
+    data:{
+      labels:UNRES.map(([k])=>k),
+      datasets:[
+        {label:'Unresolved',data:UNRES.map(([,v])=>v.unresolved),backgroundColor:'rgba(239,68,68,.8)',borderRadius:3,borderSkipped:false},
+        {label:'Untimely',data:UNRES.map(([,v])=>v.untimely),backgroundColor:'rgba(234,179,8,.7)',borderRadius:3,borderSkipped:false}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,...TIP,callbacks:{title:i=>`${UNRES[i[0].dataIndex][0]} — ${STATE_NAMES[UNRES[i[0].dataIndex][0]]}`,label:c=>` ${c.dataset.label}: ${parseInt(c.raw).toLocaleString()}`}}},
+      scales:{x:{grid:{display:false},ticks:{...TICKS,font:{family:"'Fira Code',monospace",size:12}}},y:{grid:GRID,ticks:{...TICKS,maxTicksLimit:4},border:{display:false}}}
+    }
+  });
+
+  /* State table */
+  buildStateTable();
+
+  /* D3 Choropleth map */
+  buildMap();
+}
+
+/* ── STATE TABLE ───────────────────────────────────── */
+let sortCol=3,sortDir=-1;
+function buildStateTable(){
+  const tbody=document.getElementById('stateTableBody');
+  const maxTotal=Math.max(...Object.values(STATE_DATA).map(d=>d.total));
+  const sorted=Object.entries(STATE_DATA).sort((a,b)=>sortDir*(a[1][['','State','region','total','unresolved','untimely','timely_pct','avg_rt'][sortCol]]||0)-(b[1][['','State','region','total','unresolved','untimely','timely_pct','avg_rt'][sortCol]]||0));
+  const RMAP={'South':'rc-south','West':'rc-west','Northeast':'rc-northeast','Midwest':'rc-midwest'};
+  tbody.innerHTML=sorted.map(([abbr,d],i)=>`
+    <tr>
+      <td class="num" style="color:#94A3B8">${i+1}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="state-code">${abbr}</span>
+          <span style="font-size:12px;color:#64748B">${STATE_NAMES[abbr]||''}</span>
+        </div>
+      </td>
+      <td><span class="region-chip ${RMAP[d.region]||''}">${d.region}</span></td>
+      <td class="num">${d.total.toLocaleString()}</td>
+      <td class="num">${parseInt(d.unresolved)}</td>
+      <td class="num">${parseInt(d.untimely)}</td>
+      <td class="num" style="color:${d.timely_pct>=97?'#16A34A':d.timely_pct>=95?'#0F172A':'#DC2626'}">${d.timely_pct.toFixed(1)}%</td>
+      <td class="num" style="color:${d.avg_rt>16?'#DC2626':d.avg_rt<14?'#16A34A':'#0F172A'}">${d.avg_rt.toFixed(1)}</td>
+      <td style="min-width:80px;padding:10px 14px">
+        <div class="bar-cell">
+          <div class="mini-bar" style="width:${Math.round(d.total/maxTotal*72)}px;background:${d.total>5000?'#0F172A':d.total>2000?'#334155':'#94A3B8'}"></div>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+  document.querySelectorAll('.state-table thead th').forEach((th,i)=>{
+    th.classList.remove('sort-asc','sort-desc');
+    if(i===sortCol)th.classList.add(sortDir>0?'sort-asc':'sort-desc');
+  });
+}
+function sortTable(col){
+  if(sortCol===col)sortDir*=-1; else{sortCol=col;sortDir=col===3?-1:1;}
+  buildStateTable();
+}
+
+/* ── D3 CHOROPLETH MAP ─────────────────────────────── */
+function buildMap(){
+  const container=document.getElementById('us-map');
+  const w=container.clientWidth||800,h=400;
+  mapSvg=d3.select('#us-map').append('svg').attr('viewBox',`0 0 ${w} ${h}`).attr('width','100%').attr('height','100%');
+  const proj=d3.geoAlbersUsa().scale(w*1.2).translate([w/2,h/2]);
+  mapPath=d3.geoPath(proj);
+  const tooltip=document.getElementById('mapTooltip');
+
+  d3.json('https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json').then(us=>{
+    mapFeatures=topojson.feature(us,us.objects.states).features;
+    mapSvg.append('g').selectAll('path')
+      .data(mapFeatures).join('path')
+      .attr('class','state-path')
+      .attr('d',mapPath)
+      .attr('stroke','#FFFFFF').attr('stroke-width',0.8)
+      .attr('fill','#F1F5F9')
+      .on('mousemove',function(event,d){
+        const abbr=FIPS[String(d.id).padStart(2,'0')];
+        const sd=STATE_DATA[abbr];
+        if(!sd)return;
+        const RMAP={'South':'rc-south','West':'rc-west','Northeast':'rc-northeast','Midwest':'rc-midwest'};
+        tooltip.innerHTML=`
+          <div class="map-tooltip-title">${STATE_NAMES[abbr]||abbr} (${abbr})</div>
+          <div class="map-tooltip-row"><span class="map-tooltip-key">Complaints</span><span class="map-tooltip-val">${sd.total.toLocaleString()}</span></div>
+          <div class="map-tooltip-row"><span class="map-tooltip-key">Unresolved</span><span class="map-tooltip-val">${parseInt(sd.unresolved)} (${sd.unresolved_pct.toFixed(1)}%)</span></div>
+          <div class="map-tooltip-row"><span class="map-tooltip-key">Timely resp.</span><span class="map-tooltip-val">${sd.timely_pct.toFixed(1)}%</span></div>
+          <div class="map-tooltip-row"><span class="map-tooltip-key">Avg resp. time</span><span class="map-tooltip-val">${sd.avg_rt.toFixed(1)} days</span></div>
+          <div class="map-tooltip-row"><span class="map-tooltip-key">Region</span><span class="map-tooltip-val">${sd.region}</span></div>
+        `;
+        tooltip.style.opacity='1';
+        tooltip.style.left=(event.clientX+14)+'px';
+        tooltip.style.top=(event.clientY-10)+'px';
+        d3.select(this).attr('stroke','#059669').attr('stroke-width',2);
+      })
+      .on('mouseleave',function(){
+        tooltip.style.opacity='0';
+        d3.select(this).attr('stroke','#FFFFFF').attr('stroke-width',0.8);
+      });
+    updateMapColors();
+  }).catch(()=>{
+    mapSvg.append('text').attr('x',w/2).attr('y',h/2).attr('text-anchor','middle')
+      .attr('fill','#94A3B8').attr('font-family',"'DM Sans',sans-serif").attr('font-size','13')
+      .text('Map requires an internet connection to load topology data');
+  });
+}
+
+/* ══════════════════════════════════════════════════
+   DASHBOARD 3
+═══════════════════════════════════════════════════ */
+const PNAMES={
+  "Checking or savings account":"Checking / Savings",
+  "Credit card or prepaid card":"Credit Card",
+  "Credit reporting, credit repair services, or other personal consumer reports":"Credit Reporting",
+  "Mortgage":"Mortgage",
+  "Money transfer, virtual currency, or money service":"Money Transfer",
+  "Debt collection":"Debt Collection",
+  "Vehicle loan or lease":"Vehicle Loan",
+  "Payday loan, title loan, or personal loan":"Payday / Personal",
+  "Student loan":"Student Loan"
+};
+const PCOLORS={
+  "Checking or savings account":"#0F172A",
+  "Credit card or prepaid card":"#0EA5E9",
+  "Credit reporting, credit repair services, or other personal consumer reports":"#059669",
+  "Mortgage":"#EAB308",
+  "Money transfer, virtual currency, or money service":"#EF4444",
+  "Debt collection":"#64748B",
+  "Vehicle loan or lease":"#94A3B8",
+  "Payday loan, title loan, or personal loan":"#CBD5E1",
+  "Student loan":"#E2E8F0"
+};
+const PROD_TOTALS={
+  "Checking or savings account":24814,"Credit card or prepaid card":16197,
+  "Credit reporting, credit repair services, or other personal consumer reports":7710,
+  "Mortgage":6601,"Money transfer, virtual currency, or money service":3453,
+  "Debt collection":2736,"Vehicle loan or lease":633,
+  "Payday loan, title loan, or personal loan":333,"Student loan":39
+};
+const PROD_UNRESOLVED={"Checking or savings account":710,"Credit card or prepaid card":412,"Credit reporting, credit repair services, or other personal consumer reports":190,"Debt collection":49,"Money transfer, virtual currency, or money service":69,"Mortgage":46,"Payday loan, title loan, or personal loan":2,"Vehicle loan or lease":16};
+const PROD_UNTIMELY={"Checking or savings account":867,"Credit card or prepaid card":689,"Credit reporting, credit repair services, or other personal consumer reports":475,"Debt collection":173,"Money transfer, virtual currency, or money service":140,"Mortgage":16,"Payday loan, title loan, or personal loan":10,"Vehicle loan or lease":33};
+const PROD_YEAR_D3={
+  "Checking or savings account":{"2017":2039,"2018":3176,"2019":3080,"2020":3242,"2021":4006,"2022":5186,"2023":4085},
+  "Credit card or prepaid card":{"2017":1125,"2018":1804,"2019":1789,"2020":2552,"2021":3084,"2022":3445,"2023":2398},
+  "Credit reporting, credit repair services, or other personal consumer reports":{"2017":466,"2018":761,"2019":627,"2020":1044,"2021":1642,"2022":1858,"2023":1312},
+  "Mortgage":{"2017":1248,"2018":1294,"2019":830,"2020":1143,"2021":953,"2022":774,"2023":359},
+  "Money transfer, virtual currency, or money service":{"2017":141,"2018":306,"2019":333,"2020":432,"2021":599,"2022":1035,"2023":607}
+};
+const SUBPROD_DATA = {
+  "Checking or savings account":{labels:["Checking account", "Other banking product or service", "Savings account", "CD (Certificate of Deposit)"],data:[20768, 2568, 1239, 232]},
+  "Credit card or prepaid card":{labels:["General-purpose credit card or charge card", "Government benefit card", "General-purpose prepaid card", "Store credit card", "Payroll card", "Gift card"],data:[13404, 2429, 260, 52, 40, 12]},
+  "Credit reporting, credit repair services, or other personal consumer reports":{labels:["Credit reporting", "Other personal consumer report", "Credit repair services"],data:[7340, 299, 71]},
+  "Debt collection":{labels:["Credit card debt", "Mortgage debt", "I do not know", "Other debt", "Auto debt", "Private student loan debt", "Federal student loan debt", "Payday loan debt"],data:[1697, 341, 314, 282, 65, 17, 9, 8]},
+  "Money transfer, virtual currency, or money service":{labels:["Domestic (US) money transfer", "Mobile or digital wallet", "International money transfer", "Virtual currency", "Traveler's check or cashier's check", "Check cashing service", "Refund anticipation check", "Money order"],data:[1773, 655, 411, 208, 149, 102, 41, 39]},
+  "Mortgage":{labels:["Conventional home mortgage", "Home equity loan or line of credit (HELOC)", "Other type of mortgage", "FHA mortgage", "VA mortgage", "Reverse mortgage"],data:[3767, 1105, 949, 642, 114, 24]},
+  "Payday loan, title loan, or personal loan":{labels:["Personal line of credit", "Installment loan", "Title loan", "Payday loan"],data:[211, 84, 22, 16]},
+  "Student loan":{labels:["Private student loan", "Federal student loan servicing"],data:[23, 16]},
+  "Vehicle loan or lease":{labels:["Loan", "Lease"],data:[629, 4]}
+};
+const PROD_ISSUES_DATA={
+  "Checking or savings account":{labels:["Managing an account","Closing an account","Opening an account","Problem w/ lender"],data:[15109,2953,2725,2493]},
+  "Credit card or prepaid card":{labels:["Problem w/ purchase","Getting a credit card","Other features / terms","Fees or interest"],data:[4415,1867,1633,1422]},
+  "Credit reporting, credit repair services, or other personal consumer reports":{labels:["Incorrect info on report","Investigation problem","Improper use of report","Other"],data:[4145,1641,1517,407]},
+  "Mortgage":{labels:["Trouble during payment","Struggling to pay","Applying / refinancing","Other problems"],data:[2827,1904,1017,853]},
+  "Money transfer, virtual currency, or money service":{labels:["Fraud or scam","Other transaction","Money not available","Unexpected fees"],data:[1951,571,260,156]},
+  "Debt collection":{labels:["Attempts to collect","Written notification","Threatening action","Cont. after resolved"],data:[1351,487,380,269]},
+  "Vehicle loan or lease":{labels:["Managing the loan","Getting a loan","End of loan issues"],data:[222,180,111]},
+  "Payday loan, title loan, or personal loan":{labels:["Getting a line of credit","Problem w/ payoff","Unexpected fees"],data:[71,46,44]},
+  "Student loan":{labels:["Dealing with servicer","Struggling to repay","Incorrect info"],data:[20,9,5]}
+};
+const TOP_ISSUES_NAMES={"Managing account":"Managing an account","Fraud or scam":"Fraud or scam","Incorrect info":"Incorrect information on your report","Problem w/ purchase":"Problem with a purchase shown on your statement","Trouble w/ payment":"Trouble during payment process"};
+const ISSUE_YEAR={
+  "Managing account":[1242,2075,2064,2108,2604,2930,2086],
+  "Incorrect info":[368,609,449,715,1100,1051,639],
+  "Problem w/ purchase":[402,596,533,643,826,907,508],
+  "Fraud or scam":[37,155,185,222,349,678,361],
+  "Trouble w/ payment":[448,524,315,628,448,304,160]
+};
+// Monthly arrays (76 pts, May 2017 – Aug 2023)
+const M_CHECK = [236,257,265,252,237,238,285,262,260,247,281,321,325,256,280,263,281,264,221,179,210,115,210,268,286,285,302,323,285,271,250,273,278,247,242,291,246,260,270,237,268,294,271,343,339,308,425,369,309,315,321,310,307,326,315,354,393,368,449,415,357,351,384,529,489,475,476,493,536,495,484,466,497,421,869,334];
+const M_CC = [171,127,150,138,139,138,133,127,155,136,141,195,192,153,153,156,135,183,104,102,121,90,119,176,154,141,159,177,176,163,141,172,175,149,181,223,207,204,181,194,184,254,273,320,280,307,317,260,233,201,214,241,238,239,290,265,272,249,261,272,264,260,289,335,288,311,326,310,307,256,341,260,270,286,486,207];
+const M_CR = [54,57,53,59,62,65,50,65,85,73,78,77,63,67,52,62,65,65,47,27,21,28,37,57,59,53,84,59,57,67,59,47,69,60,61,87,92,109,91,94,76,86,112,106,121,139,118,135,105,186,192,161,111,117,144,110,134,147,179,173,154,130,134,177,174,145,153,159,162,157,196,163,166,165,187,119];
+const M_MORT = [206,170,176,152,123,164,122,123,115,102,152,135,159,90,114,100,100,117,71,47,48,34,49,88,72,79,81,76,91,81,63,70,63,78,77,85,43,71,54,124,209,170,77,94,85,93,118,80,90,68,73,71,62,86,63,61,74,65,91,81,67,52,69,71,77,47,43,36,48,39,46,36,61,34,58,41];
+const M_MT = [11,22,25,18,5,20,20,20,20,13,26,42,26,24,31,19,28,31,19,26,21,15,27,42,35,29,31,27,27,29,20,29,29,27,36,39,34,50,41,32,34,29,33,50,31,45,57,46,46,41,61,66,46,54,41,63,53,55,61,75,77,93,108,121,107,97,103,85,87,84,105,78,68,71,81,35];
+
+function movingAvg(arr,w){
+  return arr.map((v,i)=>{
+    if(i<w-1)return null;
+    const s=arr.slice(i-w+1,i+1);
+    return Math.round(s.reduce((a,b)=>a+b,0)/w);
+  });
+}
+const MR_LABELS76=(()=>{
+  const mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const out=[];let y=2017,m=4;
+  for(let i=0;i<76;i++){out.push((m===0||m===6)?`${y} ${mn[m]}`:'');m++;if(m===12){m=0;y++;}}
+  return out;
+})();
+
+let drillA=null,drillB=null,curProd="Checking or savings account";
+
+function initDash3(){
+  buildD3ProdVol();
+  buildD3Risk();
+  buildProdSelector();
+  updateDrillCharts(curProd);
+  buildSankeyChart();
+  buildIssueTrend();
+  buildTrendMA();
+  buildProdTable();
+}
+
+function buildD3ProdVol(){
+  const prods=Object.keys(PROD_TOTALS);
+  new Chart(document.getElementById('d3prodVolChart'),{
+    type:'bar',
+    data:{labels:prods.map(p=>PNAMES[p]),datasets:[{data:prods.map(p=>PROD_TOTALS[p]),backgroundColor:prods.map(p=>PCOLORS[p]),borderRadius:3,borderSkipped:false}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{label:c=>` ${parseInt(c.raw).toLocaleString()} complaints`,afterLabel:c=>` ${(c.raw/62516*100).toFixed(1)}% share`}}},
+      scales:{x:{grid:GRID,ticks:{...TICKS,maxTicksLimit:4,callback:v=>(v/1000).toFixed(0)+'k'},border:{display:false}},y:{grid:{display:false},ticks:{...TICKS,font:{family:"'DM Sans',sans-serif",size:11}}}}
+    }
+  });
+}
+
+function buildD3Risk(){
+  const prods=["Checking or savings account","Credit card or prepaid card","Credit reporting, credit repair services, or other personal consumer reports","Mortgage","Money transfer, virtual currency, or money service","Debt collection"];
+  const shorts=prods.map(p=>PNAMES[p]);
+  new Chart(document.getElementById('d3riskChart'),{
+    type:'bar',
+    data:{labels:shorts,datasets:[
+      {label:'Unresolved',data:prods.map(p=>PROD_UNRESOLVED[p]||0),backgroundColor:'rgba(239,68,68,.85)',borderRadius:3,borderSkipped:false},
+      {label:'Untimely',data:prods.map(p=>PROD_UNTIMELY[p]||0),backgroundColor:'rgba(234,179,8,.75)',borderRadius:3,borderSkipped:false}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,...TIP}},
+      scales:{x:{grid:{display:false},ticks:{...TICKS,maxRotation:20,font:{family:"'DM Sans',sans-serif",size:10}}},y:{grid:GRID,ticks:{...TICKS,maxTicksLimit:4},border:{display:false}}}
+    }
+  });
+}
+
+function buildProdSelector(){
+  const sel=document.getElementById('prodSelector');
+  sel.innerHTML=Object.keys(PROD_TOTALS).map(p=>{
+    const safe=p.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+    return `<button class="prod-chip${p===curProd?' active':''}" data-prod="${safe}" onclick="selectProd(this)">${PNAMES[p]}</button>`;
+  }).join('');
+}
+
+function selectProd(el){
+  curProd=el.dataset.prod;
+  document.querySelectorAll('.prod-chip').forEach(c=>c.classList.toggle('active',c===el));
+  updateDrillCharts(curProd);
+}
+
+function updateDrillCharts(prod){
+  const sp=SUBPROD_DATA[prod];
+  const pi=PROD_ISSUES_DATA[prod];
+  const pc=PCOLORS[prod];
+  const alphas=['FF','CC','99','66'];
+  const clrs=sp.data.map((_,i)=>pc+(alphas[i]||'55'));
+  const clrs2=pi.data.map((_,i)=>pc+(alphas[i]||'55'));
+  if(drillA){drillA.destroy();drillA=null;}
+  if(drillB){drillB.destroy();drillB=null;}
+  drillA=new Chart(document.getElementById('drillSubprodChart'),{
+    type:'doughnut',
+    data:{labels:sp.labels,datasets:[{data:sp.data,backgroundColor:clrs,borderWidth:3,borderColor:'#FFF',hoverOffset:6}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'62%',
+      plugins:{legend:{display:true,position:'bottom',labels:{font:{family:"'DM Sans',sans-serif",size:10},padding:6,boxWidth:10,color:'#64748B'}},
+        tooltip:{...TIP,callbacks:{label:c=>` ${c.label}: ${parseInt(c.raw).toLocaleString()}`,afterLabel:c=>` ${(c.raw/PROD_TOTALS[prod]*100).toFixed(1)}%`}}}
+    }
+  });
+  drillB=new Chart(document.getElementById('drillIssueChart'),{
+    type:'bar',
+    data:{labels:pi.labels,datasets:[{data:pi.data,backgroundColor:clrs2,borderRadius:3,borderSkipped:false}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{label:c=>` ${parseInt(c.raw).toLocaleString()} complaints`,afterLabel:c=>` ${(c.raw/PROD_TOTALS[prod]*100).toFixed(1)}%`}}},
+      scales:{x:{grid:GRID,ticks:{...TICKS,maxTicksLimit:3,callback:v=>(v/1000).toFixed(1)+'k'},border:{display:false}},y:{grid:{display:false},ticks:{...TICKS,font:{family:"'DM Sans',sans-serif",size:10}}}}
+    }
+  });
+}
+
+/* ── SANKEY ─────────────────────────────────────────── */
+function buildSankeyChart(){
+  const wrap=document.getElementById('sankeyWrap');
+  const W=wrap.clientWidth||860,H=370;
+  const ML=155,MR=170,MT=16,MB=16;
+  const svg=d3.select('#sankeyWrap').append('svg')
+    .attr('viewBox',`0 0 ${W} ${H}`).attr('width','100%').attr('height',H);
+
+  const nodes=[
+    {name:"Checking / Savings"},{name:"Credit Card"},{name:"Credit Reporting"},
+    {name:"Mortgage"},{name:"Money Transfer"},{name:"Debt Collection"},
+    {name:"Managing an account"},{name:"Incorrect info on report"},
+    {name:"Problem with purchase"},{name:"Closing an account"},
+    {name:"Trouble during payment"},{name:"Opening an account"},
+    {name:"Fraud or scam"},{name:"Struggling to pay mortgage"},
+    {name:"Getting a credit card"},{name:"Problem w/ investigation"},
+    {name:"Attempts to collect debt"}
+  ];
+  const links=[
+    {source:0,target:6,value:15109},{source:0,target:9,value:2953},{source:0,target:11,value:2725},
+    {source:1,target:8,value:4415},{source:1,target:14,value:1867},
+    {source:2,target:7,value:4145},{source:2,target:15,value:1641},
+    {source:3,target:10,value:2827},{source:3,target:13,value:1904},
+    {source:4,target:12,value:1951},{source:5,target:16,value:1351}
+  ];
+  const prodClrs6=["#0F172A","#0EA5E9","#059669","#EAB308","#EF4444","#64748B"];
+  const tip=document.getElementById('sankeyTip');
+
+  try{
+    const sk=d3.sankey().nodeWidth(15).nodePadding(11)
+      .extent([[ML,MT],[W-MR,H-MB]]);
+    const graph=sk({nodes:nodes.map(d=>({...d})),links:links.map(d=>({...d}))});
+
+    // links
+    svg.append('g').selectAll('path').data(graph.links).join('path')
+      .attr('d',d3.sankeyLinkHorizontal())
+      .attr('fill','none')
+      .attr('stroke',d=>prodClrs6[d.source.index]||'#94A3B8')
+      .attr('stroke-width',d=>Math.max(1,d.width))
+      .attr('stroke-opacity',.28)
+      .on('mousemove',(e,d)=>{
+        d3.select(e.target).attr('stroke-opacity',.6);
+        tip.innerHTML=`<strong>${d.source.name}</strong> → ${d.target.name}: ${d.value.toLocaleString()}`;
+        tip.style.opacity='1';tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY-10)+'px';
+      })
+      .on('mouseleave',(e)=>{d3.select(e.target).attr('stroke-opacity',.28);tip.style.opacity='0';});
+
+    // nodes
+    const ng=svg.append('g').selectAll('g').data(graph.nodes).join('g');
+    ng.append('rect')
+      .attr('x',d=>d.x0).attr('y',d=>d.y0)
+      .attr('width',d=>d.x1-d.x0).attr('height',d=>Math.max(1,d.y1-d.y0))
+      .attr('fill',d=>d.index<6?prodClrs6[d.index]:'#94A3B8').attr('rx',3);
+
+    // product labels (left)
+    ng.filter(d=>d.index<6).append('text')
+      .attr('x',d=>d.x0-7).attr('y',d=>(d.y0+d.y1)/2)
+      .attr('text-anchor','end').attr('dominant-baseline','middle')
+      .attr('font-family',"'DM Sans',sans-serif").attr('font-size','11.5')
+      .attr('fill','#334155').attr('font-weight','500')
+      .text(d=>d.name);
+
+    // issue labels (right) + value
+    ng.filter(d=>d.index>=6).append('text')
+      .attr('x',d=>d.x1+7).attr('y',d=>(d.y0+d.y1)/2)
+      .attr('text-anchor','start').attr('dominant-baseline','middle')
+      .attr('font-family',"'DM Sans',sans-serif").attr('font-size','11')
+      .attr('fill','#475569')
+      .text(d=>{const v=graph.links.filter(l=>l.target.index===d.index).reduce((s,l)=>s+l.value,0);return `${d.name} (${(v/1000).toFixed(1)}k)`;});
+
+  }catch(e){
+    svg.append('text').attr('x',W/2).attr('y',H/2).attr('text-anchor','middle')
+      .attr('fill','#94A3B8').attr('font-family',"'DM Sans',sans-serif").attr('font-size','13')
+      .text('Sankey chart requires internet to load d3-sankey');
+  }
+}
+
+/* ── ISSUE TREND ────────────────────────────────────── */
+function buildIssueTrend(){
+  const yrs=['2017','2018','2019','2020','2021','2022','2023'];
+  const issueKeys=Object.keys(ISSUE_YEAR);
+  const clrs=['#0F172A','#EF4444','#0EA5E9','#059669','#EAB308'];
+  new Chart(document.getElementById('issueTrendChart'),{
+    type:'line',
+    data:{
+      labels:yrs,
+      datasets:issueKeys.map((k,i)=>({
+        label:k,data:ISSUE_YEAR[k],borderColor:clrs[i],backgroundColor:'transparent',
+        borderWidth:2,pointRadius:4,pointBackgroundColor:clrs[i],pointBorderColor:'#FFF',
+        pointBorderWidth:2,tension:.3
+      }))
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,...TIP,callbacks:{title:i=>`Year ${i[0].label}`}}},
+      scales:{x:{grid:{display:false},ticks:{...TICKS,font:{family:"'DM Sans',sans-serif",size:12}}},y:{grid:GRID,ticks:{...TICKS,maxTicksLimit:5,callback:v=>(v/1000).toFixed(1)+'k'},border:{display:false}}}
+    }
+  });
+}
+
+/* ── TREND + MA ─────────────────────────────────────── */
+function buildTrendMA(){
+  const W=3;
+  new Chart(document.getElementById('trendMaChart'),{
+    type:'line',
+    data:{
+      labels:MR_LABELS76,
+      datasets:[
+        {label:'Checking',data:movingAvg(M_CHECK,W),borderColor:'#0F172A',backgroundColor:'transparent',borderWidth:2,pointRadius:0,tension:.4,spanGaps:true},
+        {label:'Credit Card',data:movingAvg(M_CC,W),borderColor:'#0EA5E9',backgroundColor:'transparent',borderWidth:2,pointRadius:0,tension:.4,spanGaps:true},
+        {label:'Credit Reporting',data:movingAvg(M_CR,W),borderColor:'#059669',backgroundColor:'transparent',borderWidth:2,pointRadius:0,tension:.4,spanGaps:true},
+        {label:'Mortgage',data:movingAvg(M_MORT,W),borderColor:'#EAB308',backgroundColor:'transparent',borderWidth:1.5,pointRadius:0,tension:.4,borderDash:[4,3],spanGaps:true},
+        {label:'Money Transfer',data:movingAvg(M_MT,W),borderColor:'#EF4444',backgroundColor:'transparent',borderWidth:1.5,pointRadius:0,tension:.4,borderDash:[3,3],spanGaps:true}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      interaction:{mode:'index',intersect:false},
+      plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{title:i=>{
+        const idx=i[0].dataIndex;
+        const mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        const tm=4+idx;const y=2017+Math.floor(tm/12);const m=tm%12;
+        return `${mn[m]} ${y} (3-mo avg)`;
+      }}}},
+      scales:{x:{grid:{display:false},ticks:{...TICKS,maxRotation:0,autoSkip:false}},y:{grid:GRID,ticks:{...TICKS,maxTicksLimit:5},min:0,border:{display:false}}}
+    }
+  });
+}
+
+/* ── PRODUCT TABLE ──────────────────────────────────── */
+function buildProdTable(){
+  const topIss={
+    "Checking or savings account":"Managing an account",
+    "Credit card or prepaid card":"Problem with purchase",
+    "Credit reporting, credit repair services, or other personal consumer reports":"Incorrect info on report",
+    "Mortgage":"Trouble during payment",
+    "Money transfer, virtual currency, or money service":"Fraud or scam",
+    "Debt collection":"Attempts to collect debt",
+    "Vehicle loan or lease":"Managing the loan",
+    "Payday loan, title loan, or personal loan":"Getting a line of credit",
+    "Student loan":"Dealing with servicer"
+  };
+  const tbody=document.getElementById('prodTableBody');
+  tbody.innerHTML=Object.entries(PROD_TOTALS).map(([p,total])=>{
+    const py=PROD_YEAR_D3[p]||{};
+    const g=py['2021']&&py['2022']?((py['2022']-py['2021'])/py['2021']*100):null;
+    const gTxt=g!==null?(g>0?`↑ +${g.toFixed(1)}%`:`↓ ${g.toFixed(1)}%`):'—';
+    const gCol=g===null?'#94A3B8':g>30?'#DC2626':g>0?'#CA8A04':'#16A34A';
+    const pc=PCOLORS[p];
+    const unres=PROD_UNRESOLVED[p]||0;
+    const unt=PROD_UNTIMELY[p]||0;
+    return `<tr>
+      <td><span style="display:inline-flex;align-items:center;gap:8px">
+        <span style="width:10px;height:10px;border-radius:2px;background:${pc};flex-shrink:0"></span>
+        ${PNAMES[p]}
+      </span></td>
+      <td class="n">${total.toLocaleString()}</td>
+      <td class="n">${(total/62516*100).toFixed(1)}%</td>
+      <td class="n" style="color:${unres>200?'#DC2626':unres>50?'#CA8A04':'#16A34A'}">${unres.toLocaleString()}</td>
+      <td class="n" style="color:${unt>400?'#DC2626':unt>100?'#CA8A04':'#16A34A'}">${unt.toLocaleString()}</td>
+      <td style="font-size:12px;color:#64748B;max-width:180px;overflow:hidden;text-overflow:ellipsis">${topIss[p]||'—'}</td>
+      <td class="n" style="color:${gCol};font-family:'Fira Code',monospace">${gTxt}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════════════════
+   DASHBOARD 4 — COMPANY PERFORMANCE DATA
+═══════════════════════════════════════════════════ */
+const C4_KPIS = {"total_companies": 1081, "total_complaints": 62516, "avg_timely_response_rate": 0.9375, "avg_response_time_days": 15.09, "companies_needing_attention": 0};
+const C4_TOP50 = [{"Company_ID_1081": "COMP-0342", "Market_Share_Percent": 0.1016, "Reputation_Score": 60, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 83, "Timely_Response_Rate": 0.9518072289156626, "Avg_Response_Time_Days": 15.67469879518072, "Complaints_per_1pct_Share": 816.9291, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0276", "Market_Share_Percent": 0.1175, "Reputation_Score": 74, "Enforcement_History": "No", "Company_Size_Tier": "Medium", "Complaint_Count": 82, "Timely_Response_Rate": 0.9390243902439024, "Avg_Response_Time_Days": 16.13414634146341, "Complaints_per_1pct_Share": 697.8723, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0301", "Market_Share_Percent": 0.1044, "Reputation_Score": 59, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 82, "Timely_Response_Rate": 0.9024390243902439, "Avg_Response_Time_Days": 16.51219512195122, "Complaints_per_1pct_Share": 785.4406, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0490", "Market_Share_Percent": 0.012, "Reputation_Score": 60, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 81, "Timely_Response_Rate": 0.9629629629629629, "Avg_Response_Time_Days": 15.49382716049383, "Complaints_per_1pct_Share": 6750.0, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0878", "Market_Share_Percent": 0.0099, "Reputation_Score": 65, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 80, "Timely_Response_Rate": 0.9125, "Avg_Response_Time_Days": 14.5125, "Complaints_per_1pct_Share": 8080.8081, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0088", "Market_Share_Percent": 0.0783, "Reputation_Score": 65, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 78, "Timely_Response_Rate": 0.9102564102564102, "Avg_Response_Time_Days": 13.25641025641026, "Complaints_per_1pct_Share": 996.1686, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0753", "Market_Share_Percent": 0.058, "Reputation_Score": 86, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 78, "Timely_Response_Rate": 0.9358974358974359, "Avg_Response_Time_Days": 16.15384615384615, "Complaints_per_1pct_Share": 1344.8276, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0016", "Market_Share_Percent": 0.1453, "Reputation_Score": 67, "Enforcement_History": "No", "Company_Size_Tier": "Medium", "Complaint_Count": 77, "Timely_Response_Rate": 0.9090909090909091, "Avg_Response_Time_Days": 15.92207792207792, "Complaints_per_1pct_Share": 529.9381, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0190", "Market_Share_Percent": 0.0707, "Reputation_Score": 82, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 77, "Timely_Response_Rate": 0.961038961038961, "Avg_Response_Time_Days": 14.05194805194805, "Complaints_per_1pct_Share": 1089.1089, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0493", "Market_Share_Percent": 0.0802, "Reputation_Score": 69, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 77, "Timely_Response_Rate": 0.9090909090909091, "Avg_Response_Time_Days": 15.24675324675325, "Complaints_per_1pct_Share": 960.0998, "regulatory_flag": false}, {"Company_ID_1081": "COMP-1022", "Market_Share_Percent": 0.3075, "Reputation_Score": 91, "Enforcement_History": "No", "Company_Size_Tier": "Large", "Complaint_Count": 77, "Timely_Response_Rate": 0.948051948051948, "Avg_Response_Time_Days": 15.16883116883117, "Complaints_per_1pct_Share": 250.4065, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0418", "Market_Share_Percent": 0.0741, "Reputation_Score": 58, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 76, "Timely_Response_Rate": 0.9078947368421053, "Avg_Response_Time_Days": 13.38157894736842, "Complaints_per_1pct_Share": 1025.641, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0587", "Market_Share_Percent": 0.0401, "Reputation_Score": 91, "Enforcement_History": "Yes", "Company_Size_Tier": "Small", "Complaint_Count": 76, "Timely_Response_Rate": 0.9473684210526315, "Avg_Response_Time_Days": 16.67105263157895, "Complaints_per_1pct_Share": 1895.2618, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0701", "Market_Share_Percent": 0.0702, "Reputation_Score": 83, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 76, "Timely_Response_Rate": 0.9736842105263158, "Avg_Response_Time_Days": 14.11842105263158, "Complaints_per_1pct_Share": 1082.6211, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0901", "Market_Share_Percent": 0.0283, "Reputation_Score": 99, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 76, "Timely_Response_Rate": 0.9210526315789473, "Avg_Response_Time_Days": 14.3421052631579, "Complaints_per_1pct_Share": 2685.5124, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0999", "Market_Share_Percent": 0.0169, "Reputation_Score": 66, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 76, "Timely_Response_Rate": 0.9605263157894737, "Avg_Response_Time_Days": 15.1578947368421, "Complaints_per_1pct_Share": 4497.0414, "regulatory_flag": false}, {"Company_ID_1081": "COMP-1014", "Market_Share_Percent": 0.1485, "Reputation_Score": 59, "Enforcement_History": "No", "Company_Size_Tier": "Medium", "Complaint_Count": 76, "Timely_Response_Rate": 0.9342105263157895, "Avg_Response_Time_Days": 16.94736842105263, "Complaints_per_1pct_Share": 511.7845, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0015", "Market_Share_Percent": 0.0099, "Reputation_Score": 52, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 75, "Timely_Response_Rate": 0.9866666666666667, "Avg_Response_Time_Days": 14.82666666666667, "Complaints_per_1pct_Share": 7575.7576, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0073", "Market_Share_Percent": 0.0143, "Reputation_Score": 67, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 75, "Timely_Response_Rate": 0.9333333333333333, "Avg_Response_Time_Days": 15.21333333333333, "Complaints_per_1pct_Share": 5244.7552, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0079", "Market_Share_Percent": 0.1537, "Reputation_Score": 96, "Enforcement_History": "No", "Company_Size_Tier": "Medium", "Complaint_Count": 75, "Timely_Response_Rate": 0.96, "Avg_Response_Time_Days": 14.02666666666667, "Complaints_per_1pct_Share": 487.9636, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0249", "Market_Share_Percent": 0.1435, "Reputation_Score": 96, "Enforcement_History": "No", "Company_Size_Tier": "Medium", "Complaint_Count": 75, "Timely_Response_Rate": 0.92, "Avg_Response_Time_Days": 15.06666666666667, "Complaints_per_1pct_Share": 522.6481, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0421", "Market_Share_Percent": 0.0099, "Reputation_Score": 97, "Enforcement_History": "Yes", "Company_Size_Tier": "Small", "Complaint_Count": 75, "Timely_Response_Rate": 0.9333333333333333, "Avg_Response_Time_Days": 14.70666666666667, "Complaints_per_1pct_Share": 7575.7576, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0469", "Market_Share_Percent": 0.1406, "Reputation_Score": 67, "Enforcement_History": "No", "Company_Size_Tier": "Medium", "Complaint_Count": 75, "Timely_Response_Rate": 0.9333333333333333, "Avg_Response_Time_Days": 12.98666666666667, "Complaints_per_1pct_Share": 533.4282, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0877", "Market_Share_Percent": 0.04, "Reputation_Score": 54, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 75, "Timely_Response_Rate": 0.9466666666666667, "Avg_Response_Time_Days": 14.93333333333333, "Complaints_per_1pct_Share": 1875.0, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0912", "Market_Share_Percent": 0.1145, "Reputation_Score": 84, "Enforcement_History": "No", "Company_Size_Tier": "Medium", "Complaint_Count": 75, "Timely_Response_Rate": 0.9466666666666667, "Avg_Response_Time_Days": 14.90666666666667, "Complaints_per_1pct_Share": 655.0218, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0947", "Market_Share_Percent": 0.0099, "Reputation_Score": 88, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 75, "Timely_Response_Rate": 0.88, "Avg_Response_Time_Days": 15.04, "Complaints_per_1pct_Share": 7575.7576, "regulatory_flag": false}, {"Company_ID_1081": "COMP-1062", "Market_Share_Percent": 0.1002, "Reputation_Score": 68, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 75, "Timely_Response_Rate": 0.92, "Avg_Response_Time_Days": 16.13333333333333, "Complaints_per_1pct_Share": 748.503, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0061", "Market_Share_Percent": 0.0134, "Reputation_Score": 77, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 74, "Timely_Response_Rate": 0.918918918918919, "Avg_Response_Time_Days": 14.77027027027027, "Complaints_per_1pct_Share": 5522.3881, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0223", "Market_Share_Percent": 0.0099, "Reputation_Score": 63, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 74, "Timely_Response_Rate": 1.0, "Avg_Response_Time_Days": 15.22972972972973, "Complaints_per_1pct_Share": 7474.7475, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0357", "Market_Share_Percent": 0.0222, "Reputation_Score": 96, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 74, "Timely_Response_Rate": 0.9459459459459459, "Avg_Response_Time_Days": 15.12162162162162, "Complaints_per_1pct_Share": 3333.3333, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0485", "Market_Share_Percent": 0.2227, "Reputation_Score": 50, "Enforcement_History": "No", "Company_Size_Tier": "Large", "Complaint_Count": 74, "Timely_Response_Rate": 0.9324324324324325, "Avg_Response_Time_Days": 14.90540540540541, "Complaints_per_1pct_Share": 332.2856, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0660", "Market_Share_Percent": 0.1598, "Reputation_Score": 76, "Enforcement_History": "No", "Company_Size_Tier": "Medium", "Complaint_Count": 74, "Timely_Response_Rate": 0.918918918918919, "Avg_Response_Time_Days": 13.55405405405405, "Complaints_per_1pct_Share": 463.0788, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0847", "Market_Share_Percent": 0.1072, "Reputation_Score": 78, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 74, "Timely_Response_Rate": 0.918918918918919, "Avg_Response_Time_Days": 15.21621621621622, "Complaints_per_1pct_Share": 690.2985, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0913", "Market_Share_Percent": 0.1411, "Reputation_Score": 100, "Enforcement_History": "No", "Company_Size_Tier": "Medium", "Complaint_Count": 74, "Timely_Response_Rate": 0.9594594594594594, "Avg_Response_Time_Days": 13.98648648648649, "Complaints_per_1pct_Share": 524.4507, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0922", "Market_Share_Percent": 0.0312, "Reputation_Score": 66, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 74, "Timely_Response_Rate": 0.9864864864864865, "Avg_Response_Time_Days": 14.12162162162162, "Complaints_per_1pct_Share": 2371.7949, "regulatory_flag": false}, {"Company_ID_1081": "COMP-1056", "Market_Share_Percent": 0.0099, "Reputation_Score": 95, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 74, "Timely_Response_Rate": 0.9459459459459459, "Avg_Response_Time_Days": 15.33783783783784, "Complaints_per_1pct_Share": 7474.7475, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0062", "Market_Share_Percent": 0.2711, "Reputation_Score": 99, "Enforcement_History": "No", "Company_Size_Tier": "Large", "Complaint_Count": 73, "Timely_Response_Rate": 0.9178082191780822, "Avg_Response_Time_Days": 15.72602739726027, "Complaints_per_1pct_Share": 269.2733, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0658", "Market_Share_Percent": 0.0115, "Reputation_Score": 72, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 73, "Timely_Response_Rate": 0.9041095890410958, "Avg_Response_Time_Days": 15.19178082191781, "Complaints_per_1pct_Share": 6347.8261, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0661", "Market_Share_Percent": 0.0242, "Reputation_Score": 68, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 73, "Timely_Response_Rate": 0.9452054794520548, "Avg_Response_Time_Days": 13.41095890410959, "Complaints_per_1pct_Share": 3016.5289, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0681", "Market_Share_Percent": 0.1314, "Reputation_Score": 54, "Enforcement_History": "No", "Company_Size_Tier": "Medium", "Complaint_Count": 73, "Timely_Response_Rate": 0.9863013698630136, "Avg_Response_Time_Days": 15.57534246575342, "Complaints_per_1pct_Share": 555.5556, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0684", "Market_Share_Percent": 0.0256, "Reputation_Score": 83, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 73, "Timely_Response_Rate": 0.8904109589041096, "Avg_Response_Time_Days": 15.19178082191781, "Complaints_per_1pct_Share": 2851.5625, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0711", "Market_Share_Percent": 0.0537, "Reputation_Score": 58, "Enforcement_History": "Yes", "Company_Size_Tier": "Small", "Complaint_Count": 73, "Timely_Response_Rate": 0.9315068493150684, "Avg_Response_Time_Days": 15.61643835616438, "Complaints_per_1pct_Share": 1359.4041, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0869", "Market_Share_Percent": 0.0559, "Reputation_Score": 81, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 73, "Timely_Response_Rate": 0.8904109589041096, "Avg_Response_Time_Days": 15.80821917808219, "Complaints_per_1pct_Share": 1305.9034, "regulatory_flag": false}, {"Company_ID_1081": "COMP-1061", "Market_Share_Percent": 0.1396, "Reputation_Score": 99, "Enforcement_History": "No", "Company_Size_Tier": "Medium", "Complaint_Count": 73, "Timely_Response_Rate": 0.9452054794520548, "Avg_Response_Time_Days": 13.63013698630137, "Complaints_per_1pct_Share": 522.9226, "regulatory_flag": false}, {"Company_ID_1081": "COMP-1065", "Market_Share_Percent": 0.0306, "Reputation_Score": 89, "Enforcement_History": "Yes", "Company_Size_Tier": "Small", "Complaint_Count": 73, "Timely_Response_Rate": 0.9726027397260274, "Avg_Response_Time_Days": 13.76712328767123, "Complaints_per_1pct_Share": 2385.6209, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0040", "Market_Share_Percent": 0.1401, "Reputation_Score": 94, "Enforcement_History": "No", "Company_Size_Tier": "Medium", "Complaint_Count": 72, "Timely_Response_Rate": 0.9166666666666666, "Avg_Response_Time_Days": 15.48611111111111, "Complaints_per_1pct_Share": 513.9186, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0045", "Market_Share_Percent": 0.0099, "Reputation_Score": 91, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 72, "Timely_Response_Rate": 0.9166666666666666, "Avg_Response_Time_Days": 16.0, "Complaints_per_1pct_Share": 7272.7273, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0050", "Market_Share_Percent": 0.0998, "Reputation_Score": 97, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 72, "Timely_Response_Rate": 0.9305555555555556, "Avg_Response_Time_Days": 15.16666666666667, "Complaints_per_1pct_Share": 721.4429, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0059", "Market_Share_Percent": 0.1233, "Reputation_Score": 86, "Enforcement_History": "No", "Company_Size_Tier": "Medium", "Complaint_Count": 72, "Timely_Response_Rate": 0.9583333333333334, "Avg_Response_Time_Days": 16.45833333333333, "Complaints_per_1pct_Share": 583.9416, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0347", "Market_Share_Percent": 0.1438, "Reputation_Score": 99, "Enforcement_History": "No", "Company_Size_Tier": "Medium", "Complaint_Count": 72, "Timely_Response_Rate": 0.9305555555555556, "Avg_Response_Time_Days": 13.36111111111111, "Complaints_per_1pct_Share": 500.6954, "regulatory_flag": false}];
+const C4_TOP10 = [{"Company_ID_1081": "COMP-0878", "Market_Share_Percent": 0.0099, "Reputation_Score": 65, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 80, "Timely_Response_Rate": 0.9125, "Avg_Response_Time_Days": 14.5125, "Complaints_per_1pct_Share": 8080.8081, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0015", "Market_Share_Percent": 0.0099, "Reputation_Score": 52, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 75, "Timely_Response_Rate": 0.9866666666666667, "Avg_Response_Time_Days": 14.82666666666667, "Complaints_per_1pct_Share": 7575.7576, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0421", "Market_Share_Percent": 0.0099, "Reputation_Score": 97, "Enforcement_History": "Yes", "Company_Size_Tier": "Small", "Complaint_Count": 75, "Timely_Response_Rate": 0.9333333333333333, "Avg_Response_Time_Days": 14.70666666666667, "Complaints_per_1pct_Share": 7575.7576, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0947", "Market_Share_Percent": 0.0099, "Reputation_Score": 88, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 75, "Timely_Response_Rate": 0.88, "Avg_Response_Time_Days": 15.04, "Complaints_per_1pct_Share": 7575.7576, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0223", "Market_Share_Percent": 0.0099, "Reputation_Score": 63, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 74, "Timely_Response_Rate": 1.0, "Avg_Response_Time_Days": 15.22972972972973, "Complaints_per_1pct_Share": 7474.7475, "regulatory_flag": false}, {"Company_ID_1081": "COMP-1056", "Market_Share_Percent": 0.0099, "Reputation_Score": 95, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 74, "Timely_Response_Rate": 0.9459459459459459, "Avg_Response_Time_Days": 15.33783783783784, "Complaints_per_1pct_Share": 7474.7475, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0045", "Market_Share_Percent": 0.0099, "Reputation_Score": 91, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 72, "Timely_Response_Rate": 0.9166666666666666, "Avg_Response_Time_Days": 16.0, "Complaints_per_1pct_Share": 7272.7273, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0236", "Market_Share_Percent": 0.0099, "Reputation_Score": 100, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 71, "Timely_Response_Rate": 0.9436619718309859, "Avg_Response_Time_Days": 14.29577464788732, "Complaints_per_1pct_Share": 7171.7172, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0589", "Market_Share_Percent": 0.0099, "Reputation_Score": 62, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 71, "Timely_Response_Rate": 0.9154929577464789, "Avg_Response_Time_Days": 14.7887323943662, "Complaints_per_1pct_Share": 7171.7172, "regulatory_flag": false}, {"Company_ID_1081": "COMP-0706", "Market_Share_Percent": 0.0099, "Reputation_Score": 78, "Enforcement_History": "No", "Company_Size_Tier": "Small", "Complaint_Count": 71, "Timely_Response_Rate": 0.9436619718309859, "Avg_Response_Time_Days": 14.85915492957746, "Complaints_per_1pct_Share": 7171.7172, "regulatory_flag": false}];
+const C4_DIST = {"labels": ["<60%", "60-70%", "70-80%", "80-90%", "90-100%"], "counts": [0, 0, 0, 130, 951]};
+const C4_SCATTER = [{"x": 3.85, "y": 50, "tier": "Small", "id": "COMP-0001"}, {"x": 7.81, "y": 63, "tier": "Small", "id": "COMP-0002"}, {"x": 1.69, "y": 61, "tier": "Small", "id": "COMP-0003"}, {"x": 2.71, "y": 56, "tier": "Small", "id": "COMP-0004"}, {"x": 2.73, "y": 70, "tier": "Small", "id": "COMP-0005"}, {"x": 5.71, "y": 68, "tier": "Small", "id": "COMP-0006"}, {"x": 2.16, "y": 63, "tier": "Small", "id": "COMP-0007"}, {"x": 2.34, "y": 58, "tier": "Small", "id": "COMP-0008"}, {"x": 20.14, "y": 49, "tier": "Medium", "id": "COMP-0009"}, {"x": 13.58, "y": 48, "tier": "Medium", "id": "COMP-0010"}, {"x": 10.08, "y": 54, "tier": "Small", "id": "COMP-0011"}, {"x": 30.25, "y": 60, "tier": "Large", "id": "COMP-0012"}, {"x": 9.15, "y": 51, "tier": "Small", "id": "COMP-0013"}, {"x": 1.04, "y": 64, "tier": "Small", "id": "COMP-0014"}, {"x": 0.99, "y": 75, "tier": "Small", "id": "COMP-0015"}, {"x": 14.53, "y": 77, "tier": "Medium", "id": "COMP-0016"}, {"x": 20.53, "y": 59, "tier": "Medium", "id": "COMP-0017"}, {"x": 0.99, "y": 53, "tier": "Small", "id": "COMP-0018"}, {"x": 29.8, "y": 59, "tier": "Large", "id": "COMP-0019"}, {"x": 6.15, "y": 69, "tier": "Small", "id": "COMP-0020"}, {"x": 21.95, "y": 51, "tier": "Large", "id": "COMP-0021"}, {"x": 4.15, "y": 47, "tier": "Small", "id": "COMP-0022"}, {"x": 48.51, "y": 43, "tier": "Large", "id": "COMP-0023"}, {"x": 4.39, "y": 60, "tier": "Small", "id": "COMP-0024"}, {"x": 4.27, "y": 55, "tier": "Small", "id": "COMP-0025"}, {"x": 5.47, "y": 49, "tier": "Small", "id": "COMP-0026"}, {"x": 9.58, "y": 52, "tier": "Small", "id": "COMP-0027"}, {"x": 2.27, "y": 53, "tier": "Small", "id": "COMP-0028"}, {"x": 1.71, "y": 60, "tier": "Small", "id": "COMP-0029"}, {"x": 10.16, "y": 66, "tier": "Small", "id": "COMP-0030"}, {"x": 8.57, "y": 58, "tier": "Small", "id": "COMP-0031"}, {"x": 0.99, "y": 57, "tier": "Small", "id": "COMP-0032"}, {"x": 14.23, "y": 46, "tier": "Medium", "id": "COMP-0033"}, {"x": 9.16, "y": 60, "tier": "Small", "id": "COMP-0034"}, {"x": 13.11, "y": 54, "tier": "Medium", "id": "COMP-0035"}, {"x": 6.15, "y": 57, "tier": "Small", "id": "COMP-0036"}, {"x": 8.47, "y": 54, "tier": "Small", "id": "COMP-0037"}, {"x": 22.13, "y": 63, "tier": "Large", "id": "COMP-0038"}, {"x": 11.4, "y": 66, "tier": "Medium", "id": "COMP-0039"}, {"x": 14.01, "y": 72, "tier": "Medium", "id": "COMP-0040"}, {"x": 1.52, "y": 61, "tier": "Small", "id": "COMP-0041"}, {"x": 5.15, "y": 63, "tier": "Small", "id": "COMP-0042"}, {"x": 18.07, "y": 59, "tier": "Medium", "id": "COMP-0043"}, {"x": 6.01, "y": 61, "tier": "Small", "id": "COMP-0044"}, {"x": 0.99, "y": 72, "tier": "Small", "id": "COMP-0045"}, {"x": 2.74, "y": 55, "tier": "Small", "id": "COMP-0046"}, {"x": 0.99, "y": 55, "tier": "Small", "id": "COMP-0047"}, {"x": 0.99, "y": 56, "tier": "Small", "id": "COMP-0048"}, {"x": 0.99, "y": 68, "tier": "Small", "id": "COMP-0049"}, {"x": 9.98, "y": 72, "tier": "Small", "id": "COMP-0050"}, {"x": 13.47, "y": 49, "tier": "Medium", "id": "COMP-0051"}, {"x": 9.21, "y": 46, "tier": "Small", "id": "COMP-0052"}, {"x": 0.99, "y": 58, "tier": "Small", "id": "COMP-0053"}, {"x": 3.97, "y": 56, "tier": "Small", "id": "COMP-0054"}, {"x": 7.15, "y": 42, "tier": "Small", "id": "COMP-0055"}, {"x": 19.08, "y": 67, "tier": "Medium", "id": "COMP-0056"}, {"x": 2.73, "y": 61, "tier": "Small", "id": "COMP-0057"}, {"x": 4.39, "y": 54, "tier": "Small", "id": "COMP-0058"}, {"x": 12.33, "y": 72, "tier": "Medium", "id": "COMP-0059"}, {"x": 7.89, "y": 47, "tier": "Small", "id": "COMP-0060"}, {"x": 1.34, "y": 74, "tier": "Small", "id": "COMP-0061"}, {"x": 27.11, "y": 73, "tier": "Large", "id": "COMP-0062"}, {"x": 2.0, "y": 50, "tier": "Small", "id": "COMP-0063"}, {"x": 6.61, "y": 63, "tier": "Small", "id": "COMP-0064"}, {"x": 0.99, "y": 63, "tier": "Small", "id": "COMP-0065"}, {"x": 6.74, "y": 49, "tier": "Small", "id": "COMP-0066"}, {"x": 16.24, "y": 62, "tier": "Medium", "id": "COMP-0067"}, {"x": 1.77, "y": 61, "tier": "Small", "id": "COMP-0068"}, {"x": 4.29, "y": 48, "tier": "Small", "id": "COMP-0069"}, {"x": 11.61, "y": 54, "tier": "Medium", "id": "COMP-0070"}, {"x": 20.78, "y": 64, "tier": "Medium", "id": "COMP-0071"}, {"x": 4.52, "y": 68, "tier": "Small", "id": "COMP-0072"}, {"x": 1.43, "y": 75, "tier": "Small", "id": "COMP-0073"}, {"x": 10.27, "y": 53, "tier": "Small", "id": "COMP-0074"}, {"x": 12.83, "y": 52, "tier": "Medium", "id": "COMP-0075"}, {"x": 3.46, "y": 40, "tier": "Small", "id": "COMP-0076"}, {"x": 63.93, "y": 50, "tier": "Large", "id": "COMP-0077"}, {"x": 8.87, "y": 62, "tier": "Small", "id": "COMP-0078"}, {"x": 15.37, "y": 75, "tier": "Medium", "id": "COMP-0079"}, {"x": 6.23, "y": 51, "tier": "Small", "id": "COMP-0080"}, {"x": 6.61, "y": 62, "tier": "Small", "id": "COMP-0081"}, {"x": 36.57, "y": 68, "tier": "Large", "id": "COMP-0082"}, {"x": 21.79, "y": 68, "tier": "Large", "id": "COMP-0083"}, {"x": 1.77, "y": 55, "tier": "Small", "id": "COMP-0084"}, {"x": 7.59, "y": 67, "tier": "Small", "id": "COMP-0085"}, {"x": 3.47, "y": 64, "tier": "Small", "id": "COMP-0086"}, {"x": 13.71, "y": 51, "tier": "Medium", "id": "COMP-0087"}, {"x": 7.83, "y": 78, "tier": "Small", "id": "COMP-0088"}, {"x": 20.78, "y": 54, "tier": "Medium", "id": "COMP-0089"}, {"x": 2.45, "y": 57, "tier": "Small", "id": "COMP-0090"}, {"x": 3.81, "y": 69, "tier": "Small", "id": "COMP-0091"}, {"x": 5.95, "y": 66, "tier": "Small", "id": "COMP-0092"}, {"x": 14.2, "y": 70, "tier": "Medium", "id": "COMP-0093"}, {"x": 3.5, "y": 54, "tier": "Small", "id": "COMP-0094"}, {"x": 0.99, "y": 63, "tier": "Small", "id": "COMP-0095"}, {"x": 23.46, "y": 59, "tier": "Large", "id": "COMP-0096"}, {"x": 5.75, "y": 60, "tier": "Small", "id": "COMP-0097"}, {"x": 8.16, "y": 48, "tier": "Small", "id": "COMP-0098"}, {"x": 1.69, "y": 52, "tier": "Small", "id": "COMP-0099"}, {"x": 26.68, "y": 57, "tier": "Large", "id": "COMP-0100"}, {"x": 1.39, "y": 50, "tier": "Small", "id": "COMP-0101"}, {"x": 7.33, "y": 63, "tier": "Small", "id": "COMP-0102"}, {"x": 12.78, "y": 63, "tier": "Medium", "id": "COMP-0103"}, {"x": 8.06, "y": 66, "tier": "Small", "id": "COMP-0104"}, {"x": 3.83, "y": 59, "tier": "Small", "id": "COMP-0105"}, {"x": 23.05, "y": 60, "tier": "Large", "id": "COMP-0106"}, {"x": 1.29, "y": 43, "tier": "Small", "id": "COMP-0107"}, {"x": 10.33, "y": 64, "tier": "Small", "id": "COMP-0108"}, {"x": 4.53, "y": 67, "tier": "Small", "id": "COMP-0109"}, {"x": 27.79, "y": 55, "tier": "Large", "id": "COMP-0110"}, {"x": 25.6, "y": 67, "tier": "Large", "id": "COMP-0111"}, {"x": 10.14, "y": 62, "tier": "Small", "id": "COMP-0112"}, {"x": 13.19, "y": 59, "tier": "Medium", "id": "COMP-0113"}, {"x": 25.38, "y": 52, "tier": "Large", "id": "COMP-0114"}, {"x": 3.34, "y": 66, "tier": "Small", "id": "COMP-0115"}, {"x": 3.2, "y": 59, "tier": "Small", "id": "COMP-0116"}, {"x": 3.2, "y": 67, "tier": "Small", "id": "COMP-0117"}, {"x": 1.31, "y": 54, "tier": "Small", "id": "COMP-0118"}, {"x": 3.03, "y": 63, "tier": "Small", "id": "COMP-0119"}, {"x": 1.69, "y": 59, "tier": "Small", "id": "COMP-0120"}, {"x": 0.99, "y": 54, "tier": "Small", "id": "COMP-0121"}, {"x": 0.99, "y": 68, "tier": "Small", "id": "COMP-0122"}, {"x": 2.6, "y": 49, "tier": "Small", "id": "COMP-0123"}, {"x": 16.67, "y": 58, "tier": "Medium", "id": "COMP-0124"}, {"x": 3.88, "y": 57, "tier": "Small", "id": "COMP-0125"}, {"x": 20.56, "y": 62, "tier": "Medium", "id": "COMP-0126"}, {"x": 5.11, "y": 53, "tier": "Small", "id": "COMP-0127"}, {"x": 9.44, "y": 42, "tier": "Small", "id": "COMP-0128"}, {"x": 5.27, "y": 50, "tier": "Small", "id": "COMP-0129"}, {"x": 1.81, "y": 56, "tier": "Small", "id": "COMP-0130"}, {"x": 2.05, "y": 59, "tier": "Small", "id": "COMP-0131"}, {"x": 2.71, "y": 65, "tier": "Small", "id": "COMP-0132"}, {"x": 4.91, "y": 70, "tier": "Small", "id": "COMP-0133"}, {"x": 5.85, "y": 55, "tier": "Small", "id": "COMP-0134"}, {"x": 8.24, "y": 59, "tier": "Small", "id": "COMP-0135"}, {"x": 28.19, "y": 67, "tier": "Large", "id": "COMP-0136"}, {"x": 17.25, "y": 71, "tier": "Medium", "id": "COMP-0137"}, {"x": 23.35, "y": 48, "tier": "Large", "id": "COMP-0138"}, {"x": 13.66, "y": 48, "tier": "Medium", "id": "COMP-0139"}, {"x": 13.44, "y": 52, "tier": "Medium", "id": "COMP-0140"}, {"x": 11.62, "y": 60, "tier": "Medium", "id": "COMP-0141"}, {"x": 11.26, "y": 69, "tier": "Medium", "id": "COMP-0142"}, {"x": 1.83, "y": 59, "tier": "Small", "id": "COMP-0143"}, {"x": 14.78, "y": 64, "tier": "Medium", "id": "COMP-0144"}, {"x": 2.37, "y": 60, "tier": "Small", "id": "COMP-0145"}, {"x": 29.22, "y": 57, "tier": "Large", "id": "COMP-0146"}, {"x": 11.47, "y": 63, "tier": "Medium", "id": "COMP-0147"}, {"x": 44.83, "y": 57, "tier": "Large", "id": "COMP-0148"}, {"x": 15.83, "y": 53, "tier": "Medium", "id": "COMP-0149"}, {"x": 7.41, "y": 52, "tier": "Small", "id": "COMP-0150"}, {"x": 10.64, "y": 67, "tier": "Small", "id": "COMP-0151"}, {"x": 1.58, "y": 58, "tier": "Small", "id": "COMP-0152"}, {"x": 13.93, "y": 56, "tier": "Medium", "id": "COMP-0153"}, {"x": 2.82, "y": 64, "tier": "Small", "id": "COMP-0154"}, {"x": 5.26, "y": 53, "tier": "Small", "id": "COMP-0155"}, {"x": 2.02, "y": 66, "tier": "Small", "id": "COMP-0156"}, {"x": 9.24, "y": 48, "tier": "Small", "id": "COMP-0157"}, {"x": 0.99, "y": 61, "tier": "Small", "id": "COMP-0158"}, {"x": 2.47, "y": 54, "tier": "Small", "id": "COMP-0159"}, {"x": 6.51, "y": 60, "tier": "Small", "id": "COMP-0160"}, {"x": 6.46, "y": 59, "tier": "Small", "id": "COMP-0161"}, {"x": 0.99, "y": 56, "tier": "Small", "id": "COMP-0162"}, {"x": 15.5, "y": 68, "tier": "Medium", "id": "COMP-0163"}, {"x": 24.35, "y": 54, "tier": "Large", "id": "COMP-0164"}, {"x": 4.82, "y": 64, "tier": "Small", "id": "COMP-0165"}, {"x": 2.15, "y": 48, "tier": "Small", "id": "COMP-0166"}, {"x": 7.66, "y": 51, "tier": "Small", "id": "COMP-0167"}, {"x": 2.94, "y": 57, "tier": "Small", "id": "COMP-0168"}, {"x": 4.82, "y": 60, "tier": "Small", "id": "COMP-0169"}, {"x": 2.75, "y": 53, "tier": "Small", "id": "COMP-0170"}, {"x": 11.58, "y": 45, "tier": "Medium", "id": "COMP-0171"}, {"x": 15.85, "y": 51, "tier": "Medium", "id": "COMP-0172"}, {"x": 3.31, "y": 67, "tier": "Small", "id": "COMP-0173"}, {"x": 9.59, "y": 57, "tier": "Small", "id": "COMP-0174"}, {"x": 5.13, "y": 51, "tier": "Small", "id": "COMP-0175"}, {"x": 1.89, "y": 64, "tier": "Small", "id": "COMP-0176"}, {"x": 0.99, "y": 63, "tier": "Small", "id": "COMP-0177"}, {"x": 22.43, "y": 56, "tier": "Large", "id": "COMP-0178"}, {"x": 10.24, "y": 70, "tier": "Small", "id": "COMP-0179"}, {"x": 12.64, "y": 53, "tier": "Medium", "id": "COMP-0180"}, {"x": 1.86, "y": 60, "tier": "Small", "id": "COMP-0181"}, {"x": 10.14, "y": 49, "tier": "Small", "id": "COMP-0182"}, {"x": 16.01, "y": 54, "tier": "Medium", "id": "COMP-0183"}, {"x": 0.99, "y": 50, "tier": "Small", "id": "COMP-0184"}, {"x": 5.7, "y": 62, "tier": "Small", "id": "COMP-0185"}, {"x": 2.95, "y": 55, "tier": "Small", "id": "COMP-0186"}, {"x": 4.81, "y": 54, "tier": "Small", "id": "COMP-0187"}, {"x": 6.08, "y": 60, "tier": "Small", "id": "COMP-0188"}, {"x": 7.2, "y": 46, "tier": "Small", "id": "COMP-0189"}, {"x": 7.07, "y": 77, "tier": "Small", "id": "COMP-0190"}, {"x": 5.95, "y": 66, "tier": "Small", "id": "COMP-0191"}, {"x": 0.99, "y": 62, "tier": "Small", "id": "COMP-0192"}, {"x": 10.56, "y": 47, "tier": "Small", "id": "COMP-0193"}, {"x": 25.2, "y": 53, "tier": "Large", "id": "COMP-0194"}, {"x": 8.33, "y": 56, "tier": "Small", "id": "COMP-0195"}, {"x": 3.36, "y": 68, "tier": "Small", "id": "COMP-0196"}, {"x": 0.99, "y": 50, "tier": "Small", "id": "COMP-0197"}, {"x": 9.88, "y": 55, "tier": "Small", "id": "COMP-0198"}, {"x": 0.99, "y": 51, "tier": "Small", "id": "COMP-0199"}, {"x": 0.99, "y": 50, "tier": "Small", "id": "COMP-0200"}, {"x": 1.6, "y": 62, "tier": "Small", "id": "COMP-0201"}, {"x": 5.94, "y": 46, "tier": "Small", "id": "COMP-0202"}, {"x": 1.28, "y": 65, "tier": "Small", "id": "COMP-0203"}, {"x": 11.58, "y": 70, "tier": "Medium", "id": "COMP-0204"}, {"x": 11.72, "y": 48, "tier": "Medium", "id": "COMP-0205"}, {"x": 6.69, "y": 54, "tier": "Small", "id": "COMP-0206"}, {"x": 2.73, "y": 62, "tier": "Small", "id": "COMP-0207"}, {"x": 21.06, "y": 56, "tier": "Medium", "id": "COMP-0208"}, {"x": 10.9, "y": 56, "tier": "Small", "id": "COMP-0209"}, {"x": 4.72, "y": 63, "tier": "Small", "id": "COMP-0210"}, {"x": 23.35, "y": 49, "tier": "Large", "id": "COMP-0211"}, {"x": 27.24, "y": 53, "tier": "Large", "id": "COMP-0212"}, {"x": 3.95, "y": 57, "tier": "Small", "id": "COMP-0213"}, {"x": 16.39, "y": 57, "tier": "Medium", "id": "COMP-0214"}, {"x": 1.31, "y": 56, "tier": "Small", "id": "COMP-0215"}, {"x": 3.33, "y": 44, "tier": "Small", "id": "COMP-0216"}, {"x": 27.93, "y": 52, "tier": "Large", "id": "COMP-0217"}, {"x": 6.81, "y": 62, "tier": "Small", "id": "COMP-0218"}, {"x": 1.77, "y": 50, "tier": "Small", "id": "COMP-0219"}, {"x": 10.92, "y": 62, "tier": "Small", "id": "COMP-0220"}, {"x": 13.56, "y": 56, "tier": "Medium", "id": "COMP-0221"}, {"x": 3.5, "y": 52, "tier": "Small", "id": "COMP-0222"}, {"x": 0.99, "y": 74, "tier": "Small", "id": "COMP-0223"}, {"x": 22.04, "y": 57, "tier": "Large", "id": "COMP-0224"}, {"x": 14.18, "y": 66, "tier": "Medium", "id": "COMP-0225"}, {"x": 8.7, "y": 62, "tier": "Small", "id": "COMP-0226"}, {"x": 3.13, "y": 54, "tier": "Small", "id": "COMP-0227"}, {"x": 4.15, "y": 49, "tier": "Small", "id": "COMP-0228"}, {"x": 12.1, "y": 55, "tier": "Medium", "id": "COMP-0229"}, {"x": 9.04, "y": 53, "tier": "Small", "id": "COMP-0230"}, {"x": 6.12, "y": 53, "tier": "Small", "id": "COMP-0231"}, {"x": 21.76, "y": 64, "tier": "Large", "id": "COMP-0232"}, {"x": 10.61, "y": 51, "tier": "Small", "id": "COMP-0233"}, {"x": 5.21, "y": 64, "tier": "Small", "id": "COMP-0234"}, {"x": 13.85, "y": 46, "tier": "Medium", "id": "COMP-0235"}, {"x": 0.99, "y": 71, "tier": "Small", "id": "COMP-0236"}, {"x": 18.56, "y": 67, "tier": "Medium", "id": "COMP-0237"}, {"x": 7.53, "y": 51, "tier": "Small", "id": "COMP-0238"}, {"x": 1.18, "y": 53, "tier": "Small", "id": "COMP-0239"}, {"x": 6.92, "y": 68, "tier": "Small", "id": "COMP-0240"}, {"x": 3.11, "y": 66, "tier": "Small", "id": "COMP-0241"}, {"x": 5.37, "y": 66, "tier": "Small", "id": "COMP-0242"}, {"x": 2.24, "y": 51, "tier": "Small", "id": "COMP-0243"}, {"x": 2.98, "y": 59, "tier": "Small", "id": "COMP-0244"}, {"x": 0.99, "y": 52, "tier": "Small", "id": "COMP-0245"}, {"x": 32.05, "y": 56, "tier": "Large", "id": "COMP-0246"}, {"x": 3.55, "y": 49, "tier": "Small", "id": "COMP-0247"}, {"x": 16.52, "y": 63, "tier": "Medium", "id": "COMP-0248"}, {"x": 14.35, "y": 75, "tier": "Medium", "id": "COMP-0249"}, {"x": 9.17, "y": 61, "tier": "Small", "id": "COMP-0250"}, {"x": 4.88, "y": 64, "tier": "Small", "id": "COMP-0251"}, {"x": 13.89, "y": 63, "tier": "Medium", "id": "COMP-0252"}, {"x": 4.47, "y": 51, "tier": "Small", "id": "COMP-0253"}, {"x": 10.59, "y": 59, "tier": "Small", "id": "COMP-0254"}, {"x": 21.76, "y": 64, "tier": "Large", "id": "COMP-0255"}, {"x": 53.98, "y": 61, "tier": "Large", "id": "COMP-0256"}, {"x": 2.31, "y": 62, "tier": "Small", "id": "COMP-0257"}, {"x": 0.99, "y": 63, "tier": "Small", "id": "COMP-0258"}, {"x": 17.36, "y": 50, "tier": "Medium", "id": "COMP-0259"}, {"x": 5.79, "y": 54, "tier": "Small", "id": "COMP-0260"}, {"x": 6.21, "y": 65, "tier": "Small", "id": "COMP-0261"}, {"x": 1.22, "y": 43, "tier": "Small", "id": "COMP-0262"}, {"x": 14.96, "y": 57, "tier": "Medium", "id": "COMP-0263"}, {"x": 8.41, "y": 57, "tier": "Small", "id": "COMP-0264"}, {"x": 32.87, "y": 54, "tier": "Large", "id": "COMP-0265"}, {"x": 8.21, "y": 55, "tier": "Small", "id": "COMP-0266"}, {"x": 18.69, "y": 60, "tier": "Medium", "id": "COMP-0267"}, {"x": 17.34, "y": 51, "tier": "Medium", "id": "COMP-0268"}, {"x": 2.99, "y": 50, "tier": "Small", "id": "COMP-0269"}, {"x": 2.46, "y": 53, "tier": "Small", "id": "COMP-0270"}, {"x": 1.94, "y": 53, "tier": "Small", "id": "COMP-0271"}, {"x": 27.28, "y": 56, "tier": "Large", "id": "COMP-0272"}, {"x": 5.57, "y": 52, "tier": "Small", "id": "COMP-0273"}, {"x": 0.99, "y": 48, "tier": "Small", "id": "COMP-0274"}, {"x": 4.37, "y": 52, "tier": "Small", "id": "COMP-0275"}, {"x": 11.75, "y": 82, "tier": "Medium", "id": "COMP-0276"}, {"x": 1.1, "y": 68, "tier": "Small", "id": "COMP-0277"}, {"x": 9.62, "y": 49, "tier": "Small", "id": "COMP-0278"}, {"x": 15.19, "y": 67, "tier": "Medium", "id": "COMP-0279"}, {"x": 26.35, "y": 65, "tier": "Large", "id": "COMP-0280"}, {"x": 11.23, "y": 66, "tier": "Medium", "id": "COMP-0281"}, {"x": 9.0, "y": 56, "tier": "Small", "id": "COMP-0282"}, {"x": 8.68, "y": 67, "tier": "Small", "id": "COMP-0283"}, {"x": 22.06, "y": 63, "tier": "Large", "id": "COMP-0284"}, {"x": 1.92, "y": 57, "tier": "Small", "id": "COMP-0285"}, {"x": 1.54, "y": 63, "tier": "Small", "id": "COMP-0286"}, {"x": 1.93, "y": 55, "tier": "Small", "id": "COMP-0287"}, {"x": 3.51, "y": 64, "tier": "Small", "id": "COMP-0288"}, {"x": 2.53, "y": 48, "tier": "Small", "id": "COMP-0289"}, {"x": 3.42, "y": 49, "tier": "Small", "id": "COMP-0290"}, {"x": 3.43, "y": 51, "tier": "Small", "id": "COMP-0291"}, {"x": 3.22, "y": 57, "tier": "Small", "id": "COMP-0292"}, {"x": 4.4, "y": 60, "tier": "Small", "id": "COMP-0293"}, {"x": 58.63, "y": 52, "tier": "Large", "id": "COMP-0294"}, {"x": 4.54, "y": 56, "tier": "Small", "id": "COMP-0295"}, {"x": 6.15, "y": 51, "tier": "Small", "id": "COMP-0296"}, {"x": 8.74, "y": 56, "tier": "Small", "id": "COMP-0297"}, {"x": 3.26, "y": 62, "tier": "Small", "id": "COMP-0298"}, {"x": 2.75, "y": 60, "tier": "Small", "id": "COMP-0299"}, {"x": 11.7, "y": 48, "tier": "Medium", "id": "COMP-0300"}, {"x": 10.44, "y": 82, "tier": "Small", "id": "COMP-0301"}, {"x": 0.99, "y": 50, "tier": "Small", "id": "COMP-0302"}, {"x": 5.41, "y": 57, "tier": "Small", "id": "COMP-0303"}, {"x": 29.16, "y": 58, "tier": "Large", "id": "COMP-0304"}, {"x": 31.07, "y": 60, "tier": "Large", "id": "COMP-0305"}, {"x": 9.08, "y": 56, "tier": "Small", "id": "COMP-0306"}, {"x": 9.85, "y": 64, "tier": "Small", "id": "COMP-0307"}, {"x": 10.79, "y": 58, "tier": "Small", "id": "COMP-0308"}, {"x": 8.63, "y": 56, "tier": "Small", "id": "COMP-0309"}, {"x": 27.21, "y": 52, "tier": "Large", "id": "COMP-0310"}, {"x": 17.41, "y": 38, "tier": "Medium", "id": "COMP-0311"}, {"x": 7.98, "y": 56, "tier": "Small", "id": "COMP-0312"}, {"x": 1.47, "y": 62, "tier": "Small", "id": "COMP-0313"}, {"x": 1.54, "y": 66, "tier": "Small", "id": "COMP-0314"}, {"x": 7.39, "y": 42, "tier": "Small", "id": "COMP-0315"}, {"x": 25.52, "y": 56, "tier": "Large", "id": "COMP-0316"}, {"x": 12.98, "y": 45, "tier": "Medium", "id": "COMP-0317"}, {"x": 0.99, "y": 58, "tier": "Small", "id": "COMP-0318"}, {"x": 26.34, "y": 56, "tier": "Large", "id": "COMP-0319"}, {"x": 9.81, "y": 56, "tier": "Small", "id": "COMP-0320"}, {"x": 2.11, "y": 40, "tier": "Small", "id": "COMP-0321"}, {"x": 3.85, "y": 59, "tier": "Small", "id": "COMP-0322"}, {"x": 0.99, "y": 56, "tier": "Small", "id": "COMP-0323"}, {"x": 10.11, "y": 63, "tier": "Small", "id": "COMP-0324"}, {"x": 12.75, "y": 55, "tier": "Medium", "id": "COMP-0325"}, {"x": 19.05, "y": 59, "tier": "Medium", "id": "COMP-0326"}, {"x": 14.61, "y": 57, "tier": "Medium", "id": "COMP-0327"}, {"x": 16.95, "y": 51, "tier": "Medium", "id": "COMP-0328"}, {"x": 0.99, "y": 62, "tier": "Small", "id": "COMP-0329"}, {"x": 1.43, "y": 46, "tier": "Small", "id": "COMP-0330"}, {"x": 7.44, "y": 68, "tier": "Small", "id": "COMP-0331"}, {"x": 0.99, "y": 68, "tier": "Small", "id": "COMP-0332"}, {"x": 13.41, "y": 57, "tier": "Medium", "id": "COMP-0333"}, {"x": 9.61, "y": 50, "tier": "Small", "id": "COMP-0334"}, {"x": 44.1, "y": 46, "tier": "Large", "id": "COMP-0335"}, {"x": 11.51, "y": 62, "tier": "Medium", "id": "COMP-0336"}, {"x": 3.14, "y": 63, "tier": "Small", "id": "COMP-0337"}, {"x": 4.28, "y": 63, "tier": "Small", "id": "COMP-0338"}, {"x": 7.23, "y": 53, "tier": "Small", "id": "COMP-0339"}, {"x": 19.86, "y": 63, "tier": "Medium", "id": "COMP-0340"}, {"x": 26.83, "y": 60, "tier": "Large", "id": "COMP-0341"}, {"x": 10.16, "y": 83, "tier": "Small", "id": "COMP-0342"}, {"x": 1.53, "y": 47, "tier": "Small", "id": "COMP-0343"}, {"x": 6.92, "y": 68, "tier": "Small", "id": "COMP-0344"}, {"x": 5.75, "y": 47, "tier": "Small", "id": "COMP-0345"}, {"x": 2.72, "y": 60, "tier": "Small", "id": "COMP-0346"}, {"x": 14.38, "y": 72, "tier": "Medium", "id": "COMP-0347"}, {"x": 12.56, "y": 60, "tier": "Medium", "id": "COMP-0348"}, {"x": 3.88, "y": 42, "tier": "Small", "id": "COMP-0349"}, {"x": 15.04, "y": 70, "tier": "Medium", "id": "COMP-0350"}, {"x": 22.85, "y": 54, "tier": "Large", "id": "COMP-0351"}, {"x": 13.47, "y": 60, "tier": "Medium", "id": "COMP-0352"}, {"x": 4.75, "y": 56, "tier": "Small", "id": "COMP-0353"}, {"x": 3.37, "y": 55, "tier": "Small", "id": "COMP-0354"}, {"x": 20.98, "y": 50, "tier": "Medium", "id": "COMP-0355"}, {"x": 11.82, "y": 59, "tier": "Medium", "id": "COMP-0356"}, {"x": 2.22, "y": 74, "tier": "Small", "id": "COMP-0357"}, {"x": 0.99, "y": 57, "tier": "Small", "id": "COMP-0358"}, {"x": 10.99, "y": 53, "tier": "Medium", "id": "COMP-0359"}, {"x": 5.45, "y": 49, "tier": "Small", "id": "COMP-0360"}, {"x": 2.5, "y": 52, "tier": "Small", "id": "COMP-0361"}, {"x": 2.86, "y": 62, "tier": "Small", "id": "COMP-0362"}, {"x": 3.8, "y": 44, "tier": "Small", "id": "COMP-0363"}, {"x": 12.83, "y": 66, "tier": "Medium", "id": "COMP-0364"}, {"x": 1.98, "y": 70, "tier": "Small", "id": "COMP-0365"}, {"x": 1.9, "y": 63, "tier": "Small", "id": "COMP-0366"}, {"x": 22.65, "y": 54, "tier": "Large", "id": "COMP-0367"}, {"x": 11.29, "y": 63, "tier": "Medium", "id": "COMP-0368"}, {"x": 3.55, "y": 56, "tier": "Small", "id": "COMP-0369"}, {"x": 4.35, "y": 59, "tier": "Small", "id": "COMP-0370"}, {"x": 11.12, "y": 61, "tier": "Medium", "id": "COMP-0371"}, {"x": 5.71, "y": 67, "tier": "Small", "id": "COMP-0372"}, {"x": 6.57, "y": 72, "tier": "Small", "id": "COMP-0373"}, {"x": 0.99, "y": 61, "tier": "Small", "id": "COMP-0374"}, {"x": 5.39, "y": 64, "tier": "Small", "id": "COMP-0375"}, {"x": 4.12, "y": 63, "tier": "Small", "id": "COMP-0376"}, {"x": 9.11, "y": 57, "tier": "Small", "id": "COMP-0377"}, {"x": 2.38, "y": 47, "tier": "Small", "id": "COMP-0378"}, {"x": 4.88, "y": 62, "tier": "Small", "id": "COMP-0379"}, {"x": 13.31, "y": 64, "tier": "Medium", "id": "COMP-0380"}, {"x": 1.56, "y": 59, "tier": "Small", "id": "COMP-0381"}, {"x": 3.8, "y": 59, "tier": "Small", "id": "COMP-0382"}, {"x": 0.99, "y": 57, "tier": "Small", "id": "COMP-0383"}, {"x": 3.95, "y": 66, "tier": "Small", "id": "COMP-0384"}, {"x": 24.8, "y": 59, "tier": "Large", "id": "COMP-0385"}, {"x": 0.99, "y": 67, "tier": "Small", "id": "COMP-0386"}, {"x": 9.69, "y": 49, "tier": "Small", "id": "COMP-0387"}, {"x": 4.62, "y": 46, "tier": "Small", "id": "COMP-0388"}, {"x": 8.94, "y": 44, "tier": "Small", "id": "COMP-0389"}, {"x": 17.04, "y": 55, "tier": "Medium", "id": "COMP-0390"}, {"x": 11.44, "y": 70, "tier": "Medium", "id": "COMP-0391"}, {"x": 4.29, "y": 47, "tier": "Small", "id": "COMP-0392"}, {"x": 12.02, "y": 55, "tier": "Medium", "id": "COMP-0393"}, {"x": 7.6, "y": 56, "tier": "Small", "id": "COMP-0394"}, {"x": 1.91, "y": 58, "tier": "Small", "id": "COMP-0395"}, {"x": 18.52, "y": 70, "tier": "Medium", "id": "COMP-0396"}, {"x": 9.17, "y": 50, "tier": "Small", "id": "COMP-0397"}, {"x": 2.7, "y": 52, "tier": "Small", "id": "COMP-0398"}, {"x": 6.15, "y": 62, "tier": "Small", "id": "COMP-0399"}, {"x": 5.51, "y": 58, "tier": "Small", "id": "COMP-0400"}, {"x": 23.3, "y": 61, "tier": "Large", "id": "COMP-0401"}, {"x": 7.43, "y": 58, "tier": "Small", "id": "COMP-0402"}, {"x": 21.62, "y": 56, "tier": "Large", "id": "COMP-0403"}, {"x": 11.72, "y": 49, "tier": "Medium", "id": "COMP-0404"}, {"x": 3.86, "y": 66, "tier": "Small", "id": "COMP-0405"}, {"x": 9.66, "y": 61, "tier": "Small", "id": "COMP-0406"}, {"x": 11.09, "y": 63, "tier": "Medium", "id": "COMP-0407"}, {"x": 2.56, "y": 55, "tier": "Small", "id": "COMP-0408"}, {"x": 11.06, "y": 52, "tier": "Medium", "id": "COMP-0409"}, {"x": 0.99, "y": 68, "tier": "Small", "id": "COMP-0410"}, {"x": 15.37, "y": 59, "tier": "Medium", "id": "COMP-0411"}, {"x": 1.43, "y": 51, "tier": "Small", "id": "COMP-0412"}, {"x": 1.03, "y": 50, "tier": "Small", "id": "COMP-0413"}, {"x": 3.74, "y": 57, "tier": "Small", "id": "COMP-0414"}, {"x": 10.28, "y": 47, "tier": "Small", "id": "COMP-0415"}, {"x": 14.02, "y": 61, "tier": "Medium", "id": "COMP-0416"}, {"x": 1.3, "y": 57, "tier": "Small", "id": "COMP-0417"}, {"x": 7.41, "y": 76, "tier": "Small", "id": "COMP-0418"}, {"x": 2.26, "y": 65, "tier": "Small", "id": "COMP-0419"}, {"x": 2.69, "y": 50, "tier": "Small", "id": "COMP-0420"}, {"x": 0.99, "y": 75, "tier": "Small", "id": "COMP-0421"}, {"x": 6.38, "y": 48, "tier": "Small", "id": "COMP-0422"}, {"x": 34.83, "y": 56, "tier": "Large", "id": "COMP-0423"}, {"x": 0.99, "y": 58, "tier": "Small", "id": "COMP-0424"}, {"x": 15.04, "y": 53, "tier": "Medium", "id": "COMP-0425"}, {"x": 2.94, "y": 57, "tier": "Small", "id": "COMP-0426"}, {"x": 0.99, "y": 46, "tier": "Small", "id": "COMP-0427"}, {"x": 13.38, "y": 71, "tier": "Medium", "id": "COMP-0428"}, {"x": 31.61, "y": 53, "tier": "Large", "id": "COMP-0429"}, {"x": 8.79, "y": 65, "tier": "Small", "id": "COMP-0430"}, {"x": 9.2, "y": 59, "tier": "Small", "id": "COMP-0431"}, {"x": 0.99, "y": 49, "tier": "Small", "id": "COMP-0432"}, {"x": 46.57, "y": 51, "tier": "Large", "id": "COMP-0433"}, {"x": 0.99, "y": 65, "tier": "Small", "id": "COMP-0434"}, {"x": 6.28, "y": 49, "tier": "Small", "id": "COMP-0435"}, {"x": 9.92, "y": 53, "tier": "Small", "id": "COMP-0436"}, {"x": 14.79, "y": 58, "tier": "Medium", "id": "COMP-0437"}, {"x": 2.28, "y": 53, "tier": "Small", "id": "COMP-0438"}, {"x": 16.67, "y": 43, "tier": "Medium", "id": "COMP-0439"}, {"x": 8.16, "y": 59, "tier": "Small", "id": "COMP-0440"}, {"x": 26.66, "y": 68, "tier": "Large", "id": "COMP-0441"}, {"x": 13.45, "y": 65, "tier": "Medium", "id": "COMP-0442"}, {"x": 13.5, "y": 52, "tier": "Medium", "id": "COMP-0443"}, {"x": 0.99, "y": 56, "tier": "Small", "id": "COMP-0444"}, {"x": 3.06, "y": 51, "tier": "Small", "id": "COMP-0445"}, {"x": 14.09, "y": 49, "tier": "Medium", "id": "COMP-0446"}, {"x": 27.93, "y": 60, "tier": "Large", "id": "COMP-0447"}, {"x": 21.56, "y": 56, "tier": "Large", "id": "COMP-0448"}, {"x": 1.38, "y": 61, "tier": "Small", "id": "COMP-0449"}, {"x": 3.03, "y": 54, "tier": "Small", "id": "COMP-0450"}, {"x": 5.23, "y": 65, "tier": "Small", "id": "COMP-0451"}, {"x": 12.69, "y": 51, "tier": "Medium", "id": "COMP-0452"}, {"x": 13.38, "y": 51, "tier": "Medium", "id": "COMP-0453"}, {"x": 20.84, "y": 67, "tier": "Medium", "id": "COMP-0454"}, {"x": 1.09, "y": 54, "tier": "Small", "id": "COMP-0455"}, {"x": 12.48, "y": 51, "tier": "Medium", "id": "COMP-0456"}, {"x": 7.53, "y": 59, "tier": "Small", "id": "COMP-0457"}, {"x": 4.08, "y": 71, "tier": "Small", "id": "COMP-0458"}, {"x": 9.7, "y": 57, "tier": "Small", "id": "COMP-0459"}, {"x": 18.15, "y": 58, "tier": "Medium", "id": "COMP-0460"}, {"x": 33.51, "y": 51, "tier": "Large", "id": "COMP-0461"}, {"x": 31.09, "y": 50, "tier": "Large", "id": "COMP-0462"}, {"x": 13.59, "y": 66, "tier": "Medium", "id": "COMP-0463"}, {"x": 9.85, "y": 49, "tier": "Small", "id": "COMP-0464"}, {"x": 12.18, "y": 46, "tier": "Medium", "id": "COMP-0465"}, {"x": 19.86, "y": 55, "tier": "Medium", "id": "COMP-0466"}, {"x": 1.67, "y": 64, "tier": "Small", "id": "COMP-0467"}, {"x": 4.19, "y": 71, "tier": "Small", "id": "COMP-0468"}, {"x": 14.06, "y": 75, "tier": "Medium", "id": "COMP-0469"}, {"x": 23.08, "y": 57, "tier": "Large", "id": "COMP-0470"}, {"x": 19.01, "y": 56, "tier": "Medium", "id": "COMP-0471"}, {"x": 2.68, "y": 58, "tier": "Small", "id": "COMP-0472"}, {"x": 2.03, "y": 69, "tier": "Small", "id": "COMP-0473"}, {"x": 3.55, "y": 45, "tier": "Small", "id": "COMP-0474"}, {"x": 5.05, "y": 53, "tier": "Small", "id": "COMP-0475"}, {"x": 0.99, "y": 61, "tier": "Small", "id": "COMP-0476"}, {"x": 6.62, "y": 72, "tier": "Small", "id": "COMP-0477"}, {"x": 5.05, "y": 56, "tier": "Small", "id": "COMP-0478"}, {"x": 23.32, "y": 68, "tier": "Large", "id": "COMP-0479"}, {"x": 14.63, "y": 58, "tier": "Medium", "id": "COMP-0480"}, {"x": 13.89, "y": 50, "tier": "Medium", "id": "COMP-0481"}, {"x": 2.49, "y": 61, "tier": "Small", "id": "COMP-0482"}, {"x": 4.47, "y": 66, "tier": "Small", "id": "COMP-0483"}, {"x": 0.99, "y": 46, "tier": "Small", "id": "COMP-0484"}, {"x": 22.27, "y": 74, "tier": "Large", "id": "COMP-0485"}, {"x": 13.36, "y": 62, "tier": "Medium", "id": "COMP-0486"}, {"x": 0.99, "y": 56, "tier": "Small", "id": "COMP-0487"}, {"x": 6.54, "y": 60, "tier": "Small", "id": "COMP-0488"}, {"x": 4.52, "y": 54, "tier": "Small", "id": "COMP-0489"}, {"x": 1.2, "y": 81, "tier": "Small", "id": "COMP-0490"}, {"x": 1.06, "y": 55, "tier": "Small", "id": "COMP-0491"}, {"x": 17.3, "y": 42, "tier": "Medium", "id": "COMP-0492"}, {"x": 8.02, "y": 77, "tier": "Small", "id": "COMP-0493"}, {"x": 2.99, "y": 61, "tier": "Small", "id": "COMP-0494"}, {"x": 18.29, "y": 52, "tier": "Medium", "id": "COMP-0495"}, {"x": 2.15, "y": 60, "tier": "Small", "id": "COMP-0496"}, {"x": 6.93, "y": 62, "tier": "Small", "id": "COMP-0497"}, {"x": 8.27, "y": 53, "tier": "Small", "id": "COMP-0498"}, {"x": 1.48, "y": 53, "tier": "Small", "id": "COMP-0499"}, {"x": 4.64, "y": 59, "tier": "Small", "id": "COMP-0500"}, {"x": 8.49, "y": 72, "tier": "Small", "id": "COMP-0501"}, {"x": 3.07, "y": 49, "tier": "Small", "id": "COMP-0502"}, {"x": 14.03, "y": 47, "tier": "Medium", "id": "COMP-0503"}, {"x": 8.02, "y": 53, "tier": "Small", "id": "COMP-0504"}, {"x": 10.43, "y": 60, "tier": "Small", "id": "COMP-0505"}, {"x": 6.54, "y": 54, "tier": "Small", "id": "COMP-0506"}, {"x": 6.93, "y": 56, "tier": "Small", "id": "COMP-0507"}, {"x": 8.22, "y": 61, "tier": "Small", "id": "COMP-0508"}, {"x": 11.66, "y": 51, "tier": "Medium", "id": "COMP-0509"}, {"x": 5.46, "y": 60, "tier": "Small", "id": "COMP-0510"}, {"x": 9.15, "y": 66, "tier": "Small", "id": "COMP-0511"}, {"x": 10.36, "y": 61, "tier": "Small", "id": "COMP-0512"}, {"x": 20.8, "y": 57, "tier": "Medium", "id": "COMP-0513"}, {"x": 10.59, "y": 43, "tier": "Small", "id": "COMP-0514"}, {"x": 6.12, "y": 56, "tier": "Small", "id": "COMP-0515"}, {"x": 13.44, "y": 47, "tier": "Medium", "id": "COMP-0516"}, {"x": 4.48, "y": 58, "tier": "Small", "id": "COMP-0517"}, {"x": 1.71, "y": 62, "tier": "Small", "id": "COMP-0518"}, {"x": 7.41, "y": 60, "tier": "Small", "id": "COMP-0519"}, {"x": 10.39, "y": 50, "tier": "Small", "id": "COMP-0520"}, {"x": 0.99, "y": 69, "tier": "Small", "id": "COMP-0521"}, {"x": 2.73, "y": 67, "tier": "Small", "id": "COMP-0522"}, {"x": 5.8, "y": 67, "tier": "Small", "id": "COMP-0523"}, {"x": 1.8, "y": 53, "tier": "Small", "id": "COMP-0524"}, {"x": 0.99, "y": 49, "tier": "Small", "id": "COMP-0525"}, {"x": 9.23, "y": 57, "tier": "Small", "id": "COMP-0526"}, {"x": 16.96, "y": 50, "tier": "Medium", "id": "COMP-0527"}, {"x": 6.07, "y": 53, "tier": "Small", "id": "COMP-0528"}, {"x": 0.99, "y": 58, "tier": "Small", "id": "COMP-0529"}, {"x": 21.3, "y": 59, "tier": "Large", "id": "COMP-0530"}, {"x": 7.24, "y": 52, "tier": "Small", "id": "COMP-0531"}, {"x": 0.99, "y": 59, "tier": "Small", "id": "COMP-0532"}, {"x": 5.21, "y": 54, "tier": "Small", "id": "COMP-0533"}, {"x": 13.98, "y": 53, "tier": "Medium", "id": "COMP-0534"}, {"x": 6.38, "y": 48, "tier": "Small", "id": "COMP-0535"}, {"x": 1.02, "y": 63, "tier": "Small", "id": "COMP-0536"}, {"x": 0.99, "y": 65, "tier": "Small", "id": "COMP-0537"}, {"x": 12.95, "y": 68, "tier": "Medium", "id": "COMP-0538"}, {"x": 3.75, "y": 50, "tier": "Small", "id": "COMP-0539"}, {"x": 14.23, "y": 57, "tier": "Medium", "id": "COMP-0540"}, {"x": 1.23, "y": 50, "tier": "Small", "id": "COMP-0541"}, {"x": 1.67, "y": 63, "tier": "Small", "id": "COMP-0542"}, {"x": 27.77, "y": 47, "tier": "Large", "id": "COMP-0543"}, {"x": 9.52, "y": 61, "tier": "Small", "id": "COMP-0544"}, {"x": 6.34, "y": 60, "tier": "Small", "id": "COMP-0545"}, {"x": 5.63, "y": 53, "tier": "Small", "id": "COMP-0546"}, {"x": 3.1, "y": 57, "tier": "Small", "id": "COMP-0547"}, {"x": 8.21, "y": 50, "tier": "Small", "id": "COMP-0548"}, {"x": 0.99, "y": 65, "tier": "Small", "id": "COMP-0549"}, {"x": 2.55, "y": 57, "tier": "Small", "id": "COMP-0550"}, {"x": 2.83, "y": 65, "tier": "Small", "id": "COMP-0551"}, {"x": 6.32, "y": 53, "tier": "Small", "id": "COMP-0552"}, {"x": 19.79, "y": 55, "tier": "Medium", "id": "COMP-0553"}, {"x": 3.89, "y": 59, "tier": "Small", "id": "COMP-0554"}, {"x": 5.43, "y": 59, "tier": "Small", "id": "COMP-0555"}, {"x": 0.99, "y": 50, "tier": "Small", "id": "COMP-0556"}, {"x": 24.65, "y": 61, "tier": "Large", "id": "COMP-0557"}, {"x": 9.36, "y": 54, "tier": "Small", "id": "COMP-0558"}, {"x": 16.59, "y": 51, "tier": "Medium", "id": "COMP-0559"}, {"x": 8.52, "y": 53, "tier": "Small", "id": "COMP-0560"}, {"x": 5.88, "y": 71, "tier": "Small", "id": "COMP-0561"}, {"x": 12.13, "y": 57, "tier": "Medium", "id": "COMP-0562"}, {"x": 16.22, "y": 62, "tier": "Medium", "id": "COMP-0563"}, {"x": 4.2, "y": 58, "tier": "Small", "id": "COMP-0564"}, {"x": 2.32, "y": 63, "tier": "Small", "id": "COMP-0565"}, {"x": 10.73, "y": 54, "tier": "Small", "id": "COMP-0566"}, {"x": 1.46, "y": 64, "tier": "Small", "id": "COMP-0567"}, {"x": 13.77, "y": 63, "tier": "Medium", "id": "COMP-0568"}, {"x": 18.16, "y": 55, "tier": "Medium", "id": "COMP-0569"}, {"x": 42.36, "y": 60, "tier": "Large", "id": "COMP-0570"}, {"x": 3.79, "y": 63, "tier": "Small", "id": "COMP-0571"}, {"x": 9.55, "y": 51, "tier": "Small", "id": "COMP-0572"}, {"x": 9.5, "y": 54, "tier": "Small", "id": "COMP-0573"}, {"x": 8.65, "y": 56, "tier": "Small", "id": "COMP-0574"}, {"x": 0.99, "y": 49, "tier": "Small", "id": "COMP-0575"}, {"x": 17.74, "y": 50, "tier": "Medium", "id": "COMP-0576"}, {"x": 13.38, "y": 65, "tier": "Medium", "id": "COMP-0577"}, {"x": 9.4, "y": 55, "tier": "Small", "id": "COMP-0578"}, {"x": 21.41, "y": 59, "tier": "Large", "id": "COMP-0579"}, {"x": 46.0, "y": 52, "tier": "Large", "id": "COMP-0580"}, {"x": 11.81, "y": 58, "tier": "Medium", "id": "COMP-0581"}, {"x": 42.49, "y": 61, "tier": "Large", "id": "COMP-0582"}, {"x": 7.55, "y": 48, "tier": "Small", "id": "COMP-0583"}, {"x": 17.0, "y": 57, "tier": "Medium", "id": "COMP-0584"}, {"x": 13.5, "y": 65, "tier": "Medium", "id": "COMP-0585"}, {"x": 0.99, "y": 57, "tier": "Small", "id": "COMP-0586"}, {"x": 4.01, "y": 76, "tier": "Small", "id": "COMP-0587"}, {"x": 14.01, "y": 46, "tier": "Medium", "id": "COMP-0588"}, {"x": 0.99, "y": 71, "tier": "Small", "id": "COMP-0589"}, {"x": 34.42, "y": 59, "tier": "Large", "id": "COMP-0590"}, {"x": 9.2, "y": 47, "tier": "Small", "id": "COMP-0591"}, {"x": 3.53, "y": 72, "tier": "Small", "id": "COMP-0592"}, {"x": 12.83, "y": 64, "tier": "Medium", "id": "COMP-0593"}, {"x": 7.58, "y": 48, "tier": "Small", "id": "COMP-0594"}, {"x": 9.78, "y": 63, "tier": "Small", "id": "COMP-0595"}, {"x": 0.99, "y": 50, "tier": "Small", "id": "COMP-0596"}, {"x": 26.62, "y": 50, "tier": "Large", "id": "COMP-0597"}, {"x": 0.99, "y": 56, "tier": "Small", "id": "COMP-0598"}, {"x": 5.37, "y": 53, "tier": "Small", "id": "COMP-0599"}, {"x": 46.87, "y": 54, "tier": "Large", "id": "COMP-0600"}, {"x": 8.0, "y": 47, "tier": "Small", "id": "COMP-0601"}, {"x": 17.59, "y": 44, "tier": "Medium", "id": "COMP-0602"}, {"x": 6.03, "y": 58, "tier": "Small", "id": "COMP-0603"}, {"x": 1.81, "y": 65, "tier": "Small", "id": "COMP-0604"}, {"x": 23.46, "y": 59, "tier": "Large", "id": "COMP-0605"}, {"x": 34.25, "y": 71, "tier": "Large", "id": "COMP-0606"}, {"x": 12.24, "y": 65, "tier": "Medium", "id": "COMP-0607"}, {"x": 12.35, "y": 57, "tier": "Medium", "id": "COMP-0608"}, {"x": 20.51, "y": 51, "tier": "Medium", "id": "COMP-0609"}, {"x": 18.25, "y": 67, "tier": "Medium", "id": "COMP-0610"}, {"x": 23.45, "y": 53, "tier": "Large", "id": "COMP-0611"}, {"x": 1.52, "y": 58, "tier": "Small", "id": "COMP-0612"}, {"x": 19.82, "y": 58, "tier": "Medium", "id": "COMP-0613"}, {"x": 6.37, "y": 64, "tier": "Small", "id": "COMP-0614"}, {"x": 0.99, "y": 56, "tier": "Small", "id": "COMP-0615"}, {"x": 21.55, "y": 59, "tier": "Large", "id": "COMP-0616"}, {"x": 2.98, "y": 68, "tier": "Small", "id": "COMP-0617"}, {"x": 5.4, "y": 53, "tier": "Small", "id": "COMP-0618"}, {"x": 1.19, "y": 54, "tier": "Small", "id": "COMP-0619"}, {"x": 4.62, "y": 65, "tier": "Small", "id": "COMP-0620"}, {"x": 2.34, "y": 53, "tier": "Small", "id": "COMP-0621"}, {"x": 30.99, "y": 52, "tier": "Large", "id": "COMP-0622"}, {"x": 1.81, "y": 51, "tier": "Small", "id": "COMP-0623"}, {"x": 1.15, "y": 61, "tier": "Small", "id": "COMP-0624"}, {"x": 4.4, "y": 60, "tier": "Small", "id": "COMP-0625"}, {"x": 3.32, "y": 59, "tier": "Small", "id": "COMP-0626"}, {"x": 19.3, "y": 60, "tier": "Medium", "id": "COMP-0627"}, {"x": 19.36, "y": 59, "tier": "Medium", "id": "COMP-0628"}, {"x": 13.36, "y": 69, "tier": "Medium", "id": "COMP-0629"}, {"x": 1.21, "y": 63, "tier": "Small", "id": "COMP-0630"}, {"x": 9.26, "y": 66, "tier": "Small", "id": "COMP-0631"}, {"x": 16.99, "y": 45, "tier": "Medium", "id": "COMP-0632"}, {"x": 4.06, "y": 59, "tier": "Small", "id": "COMP-0633"}, {"x": 5.2, "y": 65, "tier": "Small", "id": "COMP-0634"}, {"x": 19.57, "y": 55, "tier": "Medium", "id": "COMP-0635"}, {"x": 4.39, "y": 60, "tier": "Small", "id": "COMP-0636"}, {"x": 3.45, "y": 61, "tier": "Small", "id": "COMP-0637"}, {"x": 0.99, "y": 64, "tier": "Small", "id": "COMP-0638"}, {"x": 2.5, "y": 64, "tier": "Small", "id": "COMP-0639"}, {"x": 0.99, "y": 57, "tier": "Small", "id": "COMP-0640"}, {"x": 11.21, "y": 56, "tier": "Medium", "id": "COMP-0641"}, {"x": 1.23, "y": 57, "tier": "Small", "id": "COMP-0642"}, {"x": 1.9, "y": 57, "tier": "Small", "id": "COMP-0643"}, {"x": 0.99, "y": 49, "tier": "Small", "id": "COMP-0644"}, {"x": 3.52, "y": 52, "tier": "Small", "id": "COMP-0645"}, {"x": 0.99, "y": 67, "tier": "Small", "id": "COMP-0646"}, {"x": 33.75, "y": 70, "tier": "Large", "id": "COMP-0647"}, {"x": 2.88, "y": 53, "tier": "Small", "id": "COMP-0648"}, {"x": 1.76, "y": 69, "tier": "Small", "id": "COMP-0649"}, {"x": 10.18, "y": 57, "tier": "Small", "id": "COMP-0650"}, {"x": 5.95, "y": 49, "tier": "Small", "id": "COMP-0651"}, {"x": 14.48, "y": 44, "tier": "Medium", "id": "COMP-0652"}, {"x": 46.63, "y": 59, "tier": "Large", "id": "COMP-0653"}, {"x": 7.11, "y": 65, "tier": "Small", "id": "COMP-0654"}, {"x": 1.27, "y": 48, "tier": "Small", "id": "COMP-0655"}, {"x": 14.27, "y": 50, "tier": "Medium", "id": "COMP-0656"}, {"x": 11.5, "y": 62, "tier": "Medium", "id": "COMP-0657"}, {"x": 1.15, "y": 73, "tier": "Small", "id": "COMP-0658"}, {"x": 7.84, "y": 48, "tier": "Small", "id": "COMP-0659"}, {"x": 15.98, "y": 74, "tier": "Medium", "id": "COMP-0660"}, {"x": 2.42, "y": 73, "tier": "Small", "id": "COMP-0661"}, {"x": 6.76, "y": 46, "tier": "Small", "id": "COMP-0662"}, {"x": 7.34, "y": 65, "tier": "Small", "id": "COMP-0663"}, {"x": 3.83, "y": 51, "tier": "Small", "id": "COMP-0664"}, {"x": 4.41, "y": 40, "tier": "Small", "id": "COMP-0665"}, {"x": 0.99, "y": 61, "tier": "Small", "id": "COMP-0666"}, {"x": 52.85, "y": 59, "tier": "Large", "id": "COMP-0667"}, {"x": 20.25, "y": 62, "tier": "Medium", "id": "COMP-0668"}, {"x": 1.75, "y": 52, "tier": "Small", "id": "COMP-0669"}, {"x": 15.79, "y": 46, "tier": "Medium", "id": "COMP-0670"}, {"x": 25.74, "y": 64, "tier": "Large", "id": "COMP-0671"}, {"x": 42.65, "y": 51, "tier": "Large", "id": "COMP-0672"}, {"x": 4.78, "y": 58, "tier": "Small", "id": "COMP-0673"}, {"x": 3.78, "y": 63, "tier": "Small", "id": "COMP-0674"}, {"x": 5.84, "y": 61, "tier": "Small", "id": "COMP-0675"}, {"x": 37.86, "y": 59, "tier": "Large", "id": "COMP-0676"}, {"x": 2.51, "y": 46, "tier": "Small", "id": "COMP-0677"}, {"x": 11.76, "y": 54, "tier": "Medium", "id": "COMP-0678"}, {"x": 9.11, "y": 58, "tier": "Small", "id": "COMP-0679"}, {"x": 2.65, "y": 60, "tier": "Small", "id": "COMP-0680"}, {"x": 13.14, "y": 73, "tier": "Medium", "id": "COMP-0681"}, {"x": 10.19, "y": 44, "tier": "Small", "id": "COMP-0682"}, {"x": 13.44, "y": 50, "tier": "Medium", "id": "COMP-0683"}, {"x": 2.56, "y": 73, "tier": "Small", "id": "COMP-0684"}, {"x": 6.34, "y": 50, "tier": "Small", "id": "COMP-0685"}, {"x": 0.99, "y": 50, "tier": "Small", "id": "COMP-0686"}, {"x": 3.26, "y": 60, "tier": "Small", "id": "COMP-0687"}, {"x": 5.37, "y": 67, "tier": "Small", "id": "COMP-0688"}, {"x": 10.16, "y": 50, "tier": "Small", "id": "COMP-0689"}, {"x": 1.65, "y": 65, "tier": "Small", "id": "COMP-0690"}, {"x": 3.27, "y": 62, "tier": "Small", "id": "COMP-0691"}, {"x": 5.52, "y": 63, "tier": "Small", "id": "COMP-0692"}, {"x": 1.21, "y": 59, "tier": "Small", "id": "COMP-0693"}, {"x": 2.13, "y": 65, "tier": "Small", "id": "COMP-0694"}, {"x": 6.25, "y": 55, "tier": "Small", "id": "COMP-0695"}, {"x": 20.99, "y": 63, "tier": "Medium", "id": "COMP-0696"}, {"x": 7.85, "y": 51, "tier": "Small", "id": "COMP-0697"}, {"x": 3.21, "y": 57, "tier": "Small", "id": "COMP-0698"}, {"x": 13.12, "y": 58, "tier": "Medium", "id": "COMP-0699"}, {"x": 7.03, "y": 64, "tier": "Small", "id": "COMP-0700"}, {"x": 7.02, "y": 76, "tier": "Small", "id": "COMP-0701"}, {"x": 16.13, "y": 59, "tier": "Medium", "id": "COMP-0702"}, {"x": 0.99, "y": 42, "tier": "Small", "id": "COMP-0703"}, {"x": 1.51, "y": 42, "tier": "Small", "id": "COMP-0704"}, {"x": 2.58, "y": 54, "tier": "Small", "id": "COMP-0705"}, {"x": 0.99, "y": 71, "tier": "Small", "id": "COMP-0706"}, {"x": 4.0, "y": 55, "tier": "Small", "id": "COMP-0707"}, {"x": 2.11, "y": 46, "tier": "Small", "id": "COMP-0708"}, {"x": 3.85, "y": 69, "tier": "Small", "id": "COMP-0709"}, {"x": 7.89, "y": 49, "tier": "Small", "id": "COMP-0710"}, {"x": 5.37, "y": 73, "tier": "Small", "id": "COMP-0711"}, {"x": 19.98, "y": 61, "tier": "Medium", "id": "COMP-0712"}, {"x": 3.0, "y": 48, "tier": "Small", "id": "COMP-0713"}, {"x": 1.96, "y": 54, "tier": "Small", "id": "COMP-0714"}, {"x": 5.4, "y": 70, "tier": "Small", "id": "COMP-0715"}, {"x": 7.58, "y": 59, "tier": "Small", "id": "COMP-0716"}, {"x": 3.43, "y": 51, "tier": "Small", "id": "COMP-0717"}, {"x": 12.99, "y": 45, "tier": "Medium", "id": "COMP-0718"}, {"x": 8.83, "y": 68, "tier": "Small", "id": "COMP-0719"}, {"x": 0.99, "y": 56, "tier": "Small", "id": "COMP-0720"}, {"x": 19.66, "y": 63, "tier": "Medium", "id": "COMP-0721"}, {"x": 3.5, "y": 55, "tier": "Small", "id": "COMP-0722"}, {"x": 10.76, "y": 53, "tier": "Small", "id": "COMP-0723"}, {"x": 2.45, "y": 53, "tier": "Small", "id": "COMP-0724"}, {"x": 5.42, "y": 62, "tier": "Small", "id": "COMP-0725"}, {"x": 3.44, "y": 55, "tier": "Small", "id": "COMP-0726"}, {"x": 5.27, "y": 67, "tier": "Small", "id": "COMP-0727"}, {"x": 2.05, "y": 68, "tier": "Small", "id": "COMP-0728"}, {"x": 4.02, "y": 57, "tier": "Small", "id": "COMP-0729"}, {"x": 4.95, "y": 63, "tier": "Small", "id": "COMP-0730"}, {"x": 9.35, "y": 55, "tier": "Small", "id": "COMP-0731"}, {"x": 0.99, "y": 52, "tier": "Small", "id": "COMP-0732"}, {"x": 7.92, "y": 59, "tier": "Small", "id": "COMP-0733"}, {"x": 1.9, "y": 67, "tier": "Small", "id": "COMP-0734"}, {"x": 6.6, "y": 57, "tier": "Small", "id": "COMP-0735"}, {"x": 8.68, "y": 53, "tier": "Small", "id": "COMP-0736"}, {"x": 5.63, "y": 44, "tier": "Small", "id": "COMP-0737"}, {"x": 4.54, "y": 50, "tier": "Small", "id": "COMP-0738"}, {"x": 6.58, "y": 60, "tier": "Small", "id": "COMP-0739"}, {"x": 3.03, "y": 45, "tier": "Small", "id": "COMP-0740"}, {"x": 2.5, "y": 50, "tier": "Small", "id": "COMP-0741"}, {"x": 0.99, "y": 45, "tier": "Small", "id": "COMP-0742"}, {"x": 0.99, "y": 60, "tier": "Small", "id": "COMP-0743"}, {"x": 8.94, "y": 60, "tier": "Small", "id": "COMP-0744"}, {"x": 16.65, "y": 51, "tier": "Medium", "id": "COMP-0745"}, {"x": 16.2, "y": 62, "tier": "Medium", "id": "COMP-0746"}, {"x": 9.37, "y": 58, "tier": "Small", "id": "COMP-0747"}, {"x": 1.34, "y": 69, "tier": "Small", "id": "COMP-0748"}, {"x": 2.95, "y": 56, "tier": "Small", "id": "COMP-0749"}, {"x": 1.66, "y": 68, "tier": "Small", "id": "COMP-0750"}, {"x": 4.37, "y": 64, "tier": "Small", "id": "COMP-0751"}, {"x": 35.92, "y": 55, "tier": "Large", "id": "COMP-0752"}, {"x": 5.8, "y": 78, "tier": "Small", "id": "COMP-0753"}, {"x": 13.11, "y": 62, "tier": "Medium", "id": "COMP-0754"}, {"x": 20.52, "y": 62, "tier": "Medium", "id": "COMP-0755"}, {"x": 31.44, "y": 53, "tier": "Large", "id": "COMP-0756"}, {"x": 5.04, "y": 57, "tier": "Small", "id": "COMP-0757"}, {"x": 5.73, "y": 50, "tier": "Small", "id": "COMP-0758"}, {"x": 0.99, "y": 56, "tier": "Small", "id": "COMP-0759"}, {"x": 1.52, "y": 59, "tier": "Small", "id": "COMP-0760"}, {"x": 13.14, "y": 60, "tier": "Medium", "id": "COMP-0761"}, {"x": 1.85, "y": 58, "tier": "Small", "id": "COMP-0762"}, {"x": 1.06, "y": 53, "tier": "Small", "id": "COMP-0763"}, {"x": 23.11, "y": 62, "tier": "Large", "id": "COMP-0764"}, {"x": 2.75, "y": 53, "tier": "Small", "id": "COMP-0765"}, {"x": 33.24, "y": 50, "tier": "Large", "id": "COMP-0766"}, {"x": 1.39, "y": 58, "tier": "Small", "id": "COMP-0767"}, {"x": 2.0, "y": 60, "tier": "Small", "id": "COMP-0768"}, {"x": 2.14, "y": 53, "tier": "Small", "id": "COMP-0769"}, {"x": 2.61, "y": 52, "tier": "Small", "id": "COMP-0770"}, {"x": 7.49, "y": 51, "tier": "Small", "id": "COMP-0771"}, {"x": 17.31, "y": 58, "tier": "Medium", "id": "COMP-0772"}, {"x": 0.99, "y": 51, "tier": "Small", "id": "COMP-0773"}, {"x": 11.26, "y": 55, "tier": "Medium", "id": "COMP-0774"}, {"x": 9.65, "y": 63, "tier": "Small", "id": "COMP-0775"}, {"x": 16.84, "y": 60, "tier": "Medium", "id": "COMP-0776"}, {"x": 14.87, "y": 56, "tier": "Medium", "id": "COMP-0777"}, {"x": 13.72, "y": 50, "tier": "Medium", "id": "COMP-0778"}, {"x": 1.55, "y": 56, "tier": "Small", "id": "COMP-0779"}, {"x": 4.56, "y": 47, "tier": "Small", "id": "COMP-0780"}, {"x": 3.05, "y": 55, "tier": "Small", "id": "COMP-0781"}, {"x": 4.46, "y": 64, "tier": "Small", "id": "COMP-0782"}, {"x": 7.9, "y": 64, "tier": "Small", "id": "COMP-0783"}, {"x": 5.33, "y": 59, "tier": "Small", "id": "COMP-0784"}, {"x": 3.83, "y": 62, "tier": "Small", "id": "COMP-0785"}, {"x": 0.99, "y": 57, "tier": "Small", "id": "COMP-0786"}, {"x": 4.78, "y": 53, "tier": "Small", "id": "COMP-0787"}, {"x": 2.49, "y": 66, "tier": "Small", "id": "COMP-0788"}, {"x": 1.5, "y": 62, "tier": "Small", "id": "COMP-0789"}, {"x": 11.04, "y": 44, "tier": "Medium", "id": "COMP-0790"}, {"x": 33.42, "y": 55, "tier": "Large", "id": "COMP-0791"}, {"x": 15.78, "y": 64, "tier": "Medium", "id": "COMP-0792"}, {"x": 0.99, "y": 57, "tier": "Small", "id": "COMP-0793"}, {"x": 1.65, "y": 47, "tier": "Small", "id": "COMP-0794"}, {"x": 7.22, "y": 58, "tier": "Small", "id": "COMP-0795"}, {"x": 7.86, "y": 64, "tier": "Small", "id": "COMP-0796"}, {"x": 1.88, "y": 59, "tier": "Small", "id": "COMP-0797"}, {"x": 2.98, "y": 63, "tier": "Small", "id": "COMP-0798"}, {"x": 4.1, "y": 64, "tier": "Small", "id": "COMP-0799"}, {"x": 8.25, "y": 64, "tier": "Small", "id": "COMP-0800"}, {"x": 0.99, "y": 58, "tier": "Small", "id": "COMP-0801"}, {"x": 10.13, "y": 44, "tier": "Small", "id": "COMP-0802"}, {"x": 2.51, "y": 43, "tier": "Small", "id": "COMP-0803"}, {"x": 4.3, "y": 62, "tier": "Small", "id": "COMP-0804"}, {"x": 23.47, "y": 66, "tier": "Large", "id": "COMP-0805"}, {"x": 1.65, "y": 64, "tier": "Small", "id": "COMP-0806"}, {"x": 13.58, "y": 55, "tier": "Medium", "id": "COMP-0807"}, {"x": 4.25, "y": 58, "tier": "Small", "id": "COMP-0808"}, {"x": 12.95, "y": 53, "tier": "Medium", "id": "COMP-0809"}, {"x": 7.57, "y": 62, "tier": "Small", "id": "COMP-0810"}, {"x": 4.9, "y": 55, "tier": "Small", "id": "COMP-0811"}, {"x": 13.79, "y": 59, "tier": "Medium", "id": "COMP-0812"}, {"x": 6.65, "y": 66, "tier": "Small", "id": "COMP-0813"}, {"x": 33.99, "y": 47, "tier": "Large", "id": "COMP-0814"}, {"x": 2.29, "y": 48, "tier": "Small", "id": "COMP-0815"}, {"x": 0.99, "y": 49, "tier": "Small", "id": "COMP-0816"}, {"x": 9.54, "y": 50, "tier": "Small", "id": "COMP-0817"}, {"x": 7.66, "y": 60, "tier": "Small", "id": "COMP-0818"}, {"x": 13.22, "y": 65, "tier": "Medium", "id": "COMP-0819"}, {"x": 0.99, "y": 56, "tier": "Small", "id": "COMP-0820"}, {"x": 8.01, "y": 49, "tier": "Small", "id": "COMP-0821"}, {"x": 22.7, "y": 65, "tier": "Large", "id": "COMP-0822"}, {"x": 10.06, "y": 41, "tier": "Small", "id": "COMP-0823"}, {"x": 6.68, "y": 53, "tier": "Small", "id": "COMP-0824"}, {"x": 13.32, "y": 57, "tier": "Medium", "id": "COMP-0825"}, {"x": 4.83, "y": 52, "tier": "Small", "id": "COMP-0826"}, {"x": 0.99, "y": 58, "tier": "Small", "id": "COMP-0827"}, {"x": 8.2, "y": 55, "tier": "Small", "id": "COMP-0828"}, {"x": 13.18, "y": 63, "tier": "Medium", "id": "COMP-0829"}, {"x": 4.74, "y": 54, "tier": "Small", "id": "COMP-0830"}, {"x": 13.41, "y": 52, "tier": "Medium", "id": "COMP-0831"}, {"x": 9.79, "y": 63, "tier": "Small", "id": "COMP-0832"}, {"x": 10.67, "y": 60, "tier": "Small", "id": "COMP-0833"}, {"x": 9.15, "y": 54, "tier": "Small", "id": "COMP-0834"}, {"x": 3.59, "y": 62, "tier": "Small", "id": "COMP-0835"}, {"x": 3.79, "y": 51, "tier": "Small", "id": "COMP-0836"}, {"x": 8.21, "y": 55, "tier": "Small", "id": "COMP-0837"}, {"x": 17.61, "y": 61, "tier": "Medium", "id": "COMP-0838"}, {"x": 6.93, "y": 65, "tier": "Small", "id": "COMP-0839"}, {"x": 8.98, "y": 60, "tier": "Small", "id": "COMP-0840"}, {"x": 10.2, "y": 54, "tier": "Small", "id": "COMP-0841"}, {"x": 5.39, "y": 57, "tier": "Small", "id": "COMP-0842"}, {"x": 14.69, "y": 50, "tier": "Medium", "id": "COMP-0843"}, {"x": 23.01, "y": 56, "tier": "Large", "id": "COMP-0844"}, {"x": 7.99, "y": 61, "tier": "Small", "id": "COMP-0845"}, {"x": 1.78, "y": 67, "tier": "Small", "id": "COMP-0846"}, {"x": 10.72, "y": 74, "tier": "Small", "id": "COMP-0847"}, {"x": 7.3, "y": 70, "tier": "Small", "id": "COMP-0848"}, {"x": 7.17, "y": 56, "tier": "Small", "id": "COMP-0849"}, {"x": 20.47, "y": 59, "tier": "Medium", "id": "COMP-0850"}, {"x": 25.6, "y": 59, "tier": "Large", "id": "COMP-0851"}, {"x": 3.89, "y": 44, "tier": "Small", "id": "COMP-0852"}, {"x": 7.0, "y": 48, "tier": "Small", "id": "COMP-0853"}, {"x": 3.11, "y": 59, "tier": "Small", "id": "COMP-0854"}, {"x": 21.35, "y": 51, "tier": "Large", "id": "COMP-0855"}, {"x": 5.68, "y": 57, "tier": "Small", "id": "COMP-0856"}, {"x": 2.11, "y": 66, "tier": "Small", "id": "COMP-0857"}, {"x": 2.6, "y": 50, "tier": "Small", "id": "COMP-0858"}, {"x": 6.63, "y": 54, "tier": "Small", "id": "COMP-0859"}, {"x": 0.99, "y": 68, "tier": "Small", "id": "COMP-0860"}, {"x": 6.31, "y": 59, "tier": "Small", "id": "COMP-0861"}, {"x": 30.5, "y": 56, "tier": "Large", "id": "COMP-0862"}, {"x": 16.63, "y": 57, "tier": "Medium", "id": "COMP-0863"}, {"x": 0.99, "y": 57, "tier": "Small", "id": "COMP-0864"}, {"x": 0.99, "y": 46, "tier": "Small", "id": "COMP-0865"}, {"x": 1.05, "y": 57, "tier": "Small", "id": "COMP-0866"}, {"x": 5.28, "y": 63, "tier": "Small", "id": "COMP-0867"}, {"x": 1.66, "y": 60, "tier": "Small", "id": "COMP-0868"}, {"x": 5.59, "y": 73, "tier": "Small", "id": "COMP-0869"}, {"x": 3.06, "y": 50, "tier": "Small", "id": "COMP-0870"}, {"x": 9.0, "y": 61, "tier": "Small", "id": "COMP-0871"}, {"x": 3.08, "y": 54, "tier": "Small", "id": "COMP-0872"}, {"x": 7.73, "y": 62, "tier": "Small", "id": "COMP-0873"}, {"x": 18.03, "y": 55, "tier": "Medium", "id": "COMP-0874"}, {"x": 6.24, "y": 53, "tier": "Small", "id": "COMP-0875"}, {"x": 36.67, "y": 49, "tier": "Large", "id": "COMP-0876"}, {"x": 4.0, "y": 75, "tier": "Small", "id": "COMP-0877"}, {"x": 0.99, "y": 80, "tier": "Small", "id": "COMP-0878"}, {"x": 10.78, "y": 53, "tier": "Small", "id": "COMP-0879"}, {"x": 3.37, "y": 63, "tier": "Small", "id": "COMP-0880"}, {"x": 11.98, "y": 49, "tier": "Medium", "id": "COMP-0881"}, {"x": 1.8, "y": 51, "tier": "Small", "id": "COMP-0882"}, {"x": 0.99, "y": 60, "tier": "Small", "id": "COMP-0883"}, {"x": 8.04, "y": 45, "tier": "Small", "id": "COMP-0884"}, {"x": 13.35, "y": 56, "tier": "Medium", "id": "COMP-0885"}, {"x": 0.99, "y": 65, "tier": "Small", "id": "COMP-0886"}, {"x": 14.5, "y": 56, "tier": "Medium", "id": "COMP-0887"}, {"x": 24.7, "y": 59, "tier": "Large", "id": "COMP-0888"}, {"x": 4.36, "y": 72, "tier": "Small", "id": "COMP-0889"}, {"x": 3.63, "y": 62, "tier": "Small", "id": "COMP-0890"}, {"x": 28.73, "y": 58, "tier": "Large", "id": "COMP-0891"}, {"x": 6.93, "y": 57, "tier": "Small", "id": "COMP-0892"}, {"x": 2.04, "y": 50, "tier": "Small", "id": "COMP-0893"}, {"x": 19.65, "y": 46, "tier": "Medium", "id": "COMP-0894"}, {"x": 20.14, "y": 53, "tier": "Medium", "id": "COMP-0895"}, {"x": 28.87, "y": 48, "tier": "Large", "id": "COMP-0896"}, {"x": 4.23, "y": 51, "tier": "Small", "id": "COMP-0897"}, {"x": 10.92, "y": 54, "tier": "Small", "id": "COMP-0898"}, {"x": 1.23, "y": 51, "tier": "Small", "id": "COMP-0899"}, {"x": 19.55, "y": 59, "tier": "Medium", "id": "COMP-0900"}, {"x": 2.83, "y": 76, "tier": "Small", "id": "COMP-0901"}, {"x": 1.04, "y": 72, "tier": "Small", "id": "COMP-0902"}, {"x": 0.99, "y": 60, "tier": "Small", "id": "COMP-0903"}, {"x": 2.26, "y": 52, "tier": "Small", "id": "COMP-0904"}, {"x": 9.76, "y": 43, "tier": "Small", "id": "COMP-0905"}, {"x": 13.62, "y": 59, "tier": "Medium", "id": "COMP-0906"}, {"x": 3.6, "y": 66, "tier": "Small", "id": "COMP-0907"}, {"x": 5.01, "y": 52, "tier": "Small", "id": "COMP-0908"}, {"x": 15.03, "y": 40, "tier": "Medium", "id": "COMP-0909"}, {"x": 8.58, "y": 57, "tier": "Small", "id": "COMP-0910"}, {"x": 19.52, "y": 57, "tier": "Medium", "id": "COMP-0911"}, {"x": 11.45, "y": 75, "tier": "Medium", "id": "COMP-0912"}, {"x": 14.11, "y": 74, "tier": "Medium", "id": "COMP-0913"}, {"x": 21.1, "y": 63, "tier": "Medium", "id": "COMP-0914"}, {"x": 3.14, "y": 52, "tier": "Small", "id": "COMP-0915"}, {"x": 11.57, "y": 67, "tier": "Medium", "id": "COMP-0916"}, {"x": 5.26, "y": 65, "tier": "Small", "id": "COMP-0917"}, {"x": 4.57, "y": 58, "tier": "Small", "id": "COMP-0918"}, {"x": 14.89, "y": 56, "tier": "Medium", "id": "COMP-0919"}, {"x": 5.25, "y": 57, "tier": "Small", "id": "COMP-0920"}, {"x": 4.19, "y": 61, "tier": "Small", "id": "COMP-0921"}, {"x": 3.12, "y": 74, "tier": "Small", "id": "COMP-0922"}, {"x": 8.77, "y": 60, "tier": "Small", "id": "COMP-0923"}, {"x": 3.74, "y": 51, "tier": "Small", "id": "COMP-0924"}, {"x": 5.38, "y": 54, "tier": "Small", "id": "COMP-0925"}, {"x": 5.15, "y": 40, "tier": "Small", "id": "COMP-0926"}, {"x": 1.09, "y": 59, "tier": "Small", "id": "COMP-0927"}, {"x": 6.14, "y": 60, "tier": "Small", "id": "COMP-0928"}, {"x": 9.32, "y": 42, "tier": "Small", "id": "COMP-0929"}, {"x": 2.08, "y": 62, "tier": "Small", "id": "COMP-0930"}, {"x": 8.26, "y": 67, "tier": "Small", "id": "COMP-0931"}, {"x": 15.07, "y": 66, "tier": "Medium", "id": "COMP-0932"}, {"x": 2.62, "y": 52, "tier": "Small", "id": "COMP-0933"}, {"x": 35.56, "y": 61, "tier": "Large", "id": "COMP-0934"}, {"x": 0.99, "y": 54, "tier": "Small", "id": "COMP-0935"}, {"x": 10.93, "y": 61, "tier": "Small", "id": "COMP-0936"}, {"x": 36.02, "y": 48, "tier": "Large", "id": "COMP-0937"}, {"x": 6.88, "y": 52, "tier": "Small", "id": "COMP-0938"}, {"x": 5.48, "y": 51, "tier": "Small", "id": "COMP-0939"}, {"x": 4.4, "y": 57, "tier": "Small", "id": "COMP-0940"}, {"x": 13.09, "y": 66, "tier": "Medium", "id": "COMP-0941"}, {"x": 5.18, "y": 60, "tier": "Small", "id": "COMP-0942"}, {"x": 4.41, "y": 60, "tier": "Small", "id": "COMP-0943"}, {"x": 35.48, "y": 51, "tier": "Large", "id": "COMP-0944"}, {"x": 13.17, "y": 57, "tier": "Medium", "id": "COMP-0945"}, {"x": 4.51, "y": 59, "tier": "Small", "id": "COMP-0946"}, {"x": 0.99, "y": 75, "tier": "Small", "id": "COMP-0947"}, {"x": 6.22, "y": 65, "tier": "Small", "id": "COMP-0948"}, {"x": 26.48, "y": 46, "tier": "Large", "id": "COMP-0949"}, {"x": 8.15, "y": 65, "tier": "Small", "id": "COMP-0950"}, {"x": 2.27, "y": 53, "tier": "Small", "id": "COMP-0951"}, {"x": 6.43, "y": 58, "tier": "Small", "id": "COMP-0952"}, {"x": 6.99, "y": 60, "tier": "Small", "id": "COMP-0953"}, {"x": 0.99, "y": 59, "tier": "Small", "id": "COMP-0954"}, {"x": 1.33, "y": 69, "tier": "Small", "id": "COMP-0955"}, {"x": 3.79, "y": 52, "tier": "Small", "id": "COMP-0956"}, {"x": 6.75, "y": 56, "tier": "Small", "id": "COMP-0957"}, {"x": 10.65, "y": 58, "tier": "Small", "id": "COMP-0958"}, {"x": 9.43, "y": 45, "tier": "Small", "id": "COMP-0959"}, {"x": 3.98, "y": 55, "tier": "Small", "id": "COMP-0960"}, {"x": 1.04, "y": 53, "tier": "Small", "id": "COMP-0961"}, {"x": 5.59, "y": 53, "tier": "Small", "id": "COMP-0962"}, {"x": 4.93, "y": 57, "tier": "Small", "id": "COMP-0963"}, {"x": 6.47, "y": 63, "tier": "Small", "id": "COMP-0964"}, {"x": 0.99, "y": 56, "tier": "Small", "id": "COMP-0965"}, {"x": 4.3, "y": 52, "tier": "Small", "id": "COMP-0966"}, {"x": 5.94, "y": 64, "tier": "Small", "id": "COMP-0967"}, {"x": 6.49, "y": 48, "tier": "Small", "id": "COMP-0968"}, {"x": 5.3, "y": 46, "tier": "Small", "id": "COMP-0969"}, {"x": 21.98, "y": 61, "tier": "Large", "id": "COMP-0970"}, {"x": 1.18, "y": 47, "tier": "Small", "id": "COMP-0971"}, {"x": 18.93, "y": 66, "tier": "Medium", "id": "COMP-0972"}, {"x": 40.2, "y": 55, "tier": "Large", "id": "COMP-0973"}, {"x": 9.15, "y": 59, "tier": "Small", "id": "COMP-0974"}, {"x": 1.16, "y": 67, "tier": "Small", "id": "COMP-0975"}, {"x": 6.69, "y": 45, "tier": "Small", "id": "COMP-0976"}, {"x": 8.24, "y": 59, "tier": "Small", "id": "COMP-0977"}, {"x": 3.68, "y": 58, "tier": "Small", "id": "COMP-0978"}, {"x": 1.12, "y": 32, "tier": "Small", "id": "COMP-0979"}, {"x": 7.26, "y": 57, "tier": "Small", "id": "COMP-0980"}, {"x": 9.11, "y": 56, "tier": "Small", "id": "COMP-0981"}, {"x": 11.43, "y": 47, "tier": "Medium", "id": "COMP-0982"}, {"x": 1.75, "y": 61, "tier": "Small", "id": "COMP-0983"}, {"x": 16.4, "y": 61, "tier": "Medium", "id": "COMP-0984"}, {"x": 0.99, "y": 64, "tier": "Small", "id": "COMP-0985"}, {"x": 9.96, "y": 71, "tier": "Small", "id": "COMP-0986"}, {"x": 0.99, "y": 64, "tier": "Small", "id": "COMP-0987"}, {"x": 39.63, "y": 43, "tier": "Large", "id": "COMP-0988"}, {"x": 8.55, "y": 56, "tier": "Small", "id": "COMP-0989"}, {"x": 9.37, "y": 59, "tier": "Small", "id": "COMP-0990"}, {"x": 11.67, "y": 54, "tier": "Medium", "id": "COMP-0991"}, {"x": 16.75, "y": 53, "tier": "Medium", "id": "COMP-0992"}, {"x": 10.09, "y": 48, "tier": "Small", "id": "COMP-0993"}, {"x": 11.78, "y": 53, "tier": "Medium", "id": "COMP-0994"}, {"x": 9.14, "y": 55, "tier": "Small", "id": "COMP-0995"}, {"x": 3.27, "y": 63, "tier": "Small", "id": "COMP-0996"}, {"x": 15.97, "y": 45, "tier": "Medium", "id": "COMP-0997"}, {"x": 9.33, "y": 54, "tier": "Small", "id": "COMP-0998"}, {"x": 1.69, "y": 76, "tier": "Small", "id": "COMP-0999"}, {"x": 11.24, "y": 57, "tier": "Medium", "id": "COMP-1000"}, {"x": 0.99, "y": 65, "tier": "Small", "id": "COMP-1001"}, {"x": 8.2, "y": 61, "tier": "Small", "id": "COMP-1002"}, {"x": 4.76, "y": 57, "tier": "Small", "id": "COMP-1003"}, {"x": 23.03, "y": 50, "tier": "Large", "id": "COMP-1004"}, {"x": 4.4, "y": 49, "tier": "Small", "id": "COMP-1005"}, {"x": 6.79, "y": 51, "tier": "Small", "id": "COMP-1006"}, {"x": 17.35, "y": 70, "tier": "Medium", "id": "COMP-1007"}, {"x": 4.71, "y": 56, "tier": "Small", "id": "COMP-1008"}, {"x": 9.88, "y": 55, "tier": "Small", "id": "COMP-1009"}, {"x": 6.23, "y": 69, "tier": "Small", "id": "COMP-1010"}, {"x": 21.97, "y": 61, "tier": "Large", "id": "COMP-1011"}, {"x": 0.99, "y": 60, "tier": "Small", "id": "COMP-1012"}, {"x": 25.03, "y": 38, "tier": "Large", "id": "COMP-1013"}, {"x": 14.85, "y": 76, "tier": "Medium", "id": "COMP-1014"}, {"x": 3.8, "y": 56, "tier": "Small", "id": "COMP-1015"}, {"x": 1.13, "y": 72, "tier": "Small", "id": "COMP-1016"}, {"x": 8.92, "y": 59, "tier": "Small", "id": "COMP-1017"}, {"x": 11.85, "y": 49, "tier": "Medium", "id": "COMP-1018"}, {"x": 3.27, "y": 47, "tier": "Small", "id": "COMP-1019"}, {"x": 6.26, "y": 48, "tier": "Small", "id": "COMP-1020"}, {"x": 0.99, "y": 56, "tier": "Small", "id": "COMP-1021"}, {"x": 30.75, "y": 77, "tier": "Large", "id": "COMP-1022"}, {"x": 13.36, "y": 62, "tier": "Medium", "id": "COMP-1023"}, {"x": 2.23, "y": 62, "tier": "Small", "id": "COMP-1024"}, {"x": 42.33, "y": 57, "tier": "Large", "id": "COMP-1025"}, {"x": 2.28, "y": 53, "tier": "Small", "id": "COMP-1026"}, {"x": 0.99, "y": 67, "tier": "Small", "id": "COMP-1027"}, {"x": 2.32, "y": 58, "tier": "Small", "id": "COMP-1028"}, {"x": 4.91, "y": 63, "tier": "Small", "id": "COMP-1029"}, {"x": 7.51, "y": 51, "tier": "Small", "id": "COMP-1030"}, {"x": 1.54, "y": 52, "tier": "Small", "id": "COMP-1031"}, {"x": 2.33, "y": 56, "tier": "Small", "id": "COMP-1032"}, {"x": 1.04, "y": 62, "tier": "Small", "id": "COMP-1033"}, {"x": 8.76, "y": 59, "tier": "Small", "id": "COMP-1034"}, {"x": 0.99, "y": 57, "tier": "Small", "id": "COMP-1035"}, {"x": 7.75, "y": 58, "tier": "Small", "id": "COMP-1036"}, {"x": 2.24, "y": 55, "tier": "Small", "id": "COMP-1037"}, {"x": 2.71, "y": 53, "tier": "Small", "id": "COMP-1038"}, {"x": 23.72, "y": 71, "tier": "Large", "id": "COMP-1039"}, {"x": 1.58, "y": 51, "tier": "Small", "id": "COMP-1040"}, {"x": 0.99, "y": 63, "tier": "Small", "id": "COMP-1041"}, {"x": 5.53, "y": 68, "tier": "Small", "id": "COMP-1042"}, {"x": 3.03, "y": 67, "tier": "Small", "id": "COMP-1043"}, {"x": 12.09, "y": 62, "tier": "Medium", "id": "COMP-1044"}, {"x": 4.83, "y": 52, "tier": "Small", "id": "COMP-1045"}, {"x": 3.78, "y": 41, "tier": "Small", "id": "COMP-1046"}, {"x": 4.19, "y": 59, "tier": "Small", "id": "COMP-1047"}, {"x": 19.18, "y": 52, "tier": "Medium", "id": "COMP-1048"}, {"x": 1.11, "y": 54, "tier": "Small", "id": "COMP-1049"}, {"x": 5.39, "y": 48, "tier": "Small", "id": "COMP-1050"}, {"x": 5.24, "y": 54, "tier": "Small", "id": "COMP-1051"}, {"x": 20.89, "y": 59, "tier": "Medium", "id": "COMP-1052"}, {"x": 2.46, "y": 63, "tier": "Small", "id": "COMP-1053"}, {"x": 0.99, "y": 54, "tier": "Small", "id": "COMP-1054"}, {"x": 8.35, "y": 60, "tier": "Small", "id": "COMP-1055"}, {"x": 0.99, "y": 74, "tier": "Small", "id": "COMP-1056"}, {"x": 4.97, "y": 46, "tier": "Small", "id": "COMP-1057"}, {"x": 2.01, "y": 52, "tier": "Small", "id": "COMP-1058"}, {"x": 0.99, "y": 62, "tier": "Small", "id": "COMP-1059"}, {"x": 1.38, "y": 42, "tier": "Small", "id": "COMP-1060"}, {"x": 13.96, "y": 73, "tier": "Medium", "id": "COMP-1061"}, {"x": 10.02, "y": 75, "tier": "Small", "id": "COMP-1062"}, {"x": 13.12, "y": 56, "tier": "Medium", "id": "COMP-1063"}, {"x": 4.31, "y": 48, "tier": "Small", "id": "COMP-1064"}, {"x": 3.06, "y": 73, "tier": "Small", "id": "COMP-1065"}, {"x": 0.99, "y": 63, "tier": "Small", "id": "COMP-1066"}, {"x": 10.92, "y": 64, "tier": "Small", "id": "COMP-1067"}, {"x": 5.95, "y": 50, "tier": "Small", "id": "COMP-1068"}, {"x": 8.53, "y": 57, "tier": "Small", "id": "COMP-1069"}, {"x": 9.19, "y": 53, "tier": "Small", "id": "COMP-1070"}, {"x": 1.12, "y": 53, "tier": "Small", "id": "COMP-1071"}, {"x": 8.24, "y": 60, "tier": "Small", "id": "COMP-1072"}, {"x": 8.05, "y": 57, "tier": "Small", "id": "COMP-1073"}, {"x": 13.85, "y": 60, "tier": "Medium", "id": "COMP-1074"}, {"x": 9.99, "y": 66, "tier": "Small", "id": "COMP-1075"}, {"x": 2.74, "y": 51, "tier": "Small", "id": "COMP-1076"}, {"x": 0.99, "y": 68, "tier": "Small", "id": "COMP-1077"}, {"x": 4.72, "y": 66, "tier": "Small", "id": "COMP-1078"}, {"x": 10.88, "y": 62, "tier": "Small", "id": "COMP-1079"}, {"x": 4.85, "y": 59, "tier": "Small", "id": "COMP-1080"}, {"x": 2.8, "y": 65, "tier": "Small", "id": "COMP-1081"}];
+const C4_ENFORCE = {"yes": {"avg_response_time": 15.21, "avg_timely_rate": 93.9}, "no": {"avg_response_time": 15.06, "avg_timely_rate": 93.71}};
+
+let c4CurrentPage=0, c4CurrentData=[];
+const C4_PAGE_SIZE=10;
+
+function initDash4(){
+  document.getElementById('c4-total-companies').textContent=C4_KPIS.total_companies.toLocaleString();
+  document.getElementById('c4-total-complaints').textContent=C4_KPIS.total_complaints.toLocaleString();
+  document.getElementById('c4-avg-timely').textContent=(C4_KPIS.avg_timely_response_rate*100).toFixed(1)+'%';
+  document.getElementById('c4-avg-days').textContent=C4_KPIS.avg_response_time_days.toFixed(1)+' days';
+  document.getElementById('c4-attention').textContent=C4_KPIS.companies_needing_attention.toLocaleString();
+  document.getElementById('c4-attention-sub').textContent='Enforcement + timely rate < 80%';
+  buildC4Dist();
+  buildC4Scatter();
+  buildC4Enforce();
+  c4CurrentData=[...C4_TOP50];
+  c4CurrentPage=0;
+  c4RenderTable(c4CurrentData,c4CurrentPage);
+  buildC4Top10();
+}
+
+function buildC4Dist(){
+  new Chart(document.getElementById('c4DistChart'),{
+    type:'bar',
+    data:{labels:C4_DIST.labels,datasets:[{data:C4_DIST.counts,backgroundColor:['#EF4444','#F97316','#EAB308','#22C55E','#059669'],borderRadius:4,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{label:c=>` ${c.raw} companies`}}},
+      scales:{x:{grid:{display:false},ticks:TICKS},y:{grid:GRID,ticks:{...TICKS,maxTicksLimit:5},border:{display:false}}}
+    }
+  });
+}
+
+function buildC4Scatter(){
+  const tierColors={'Large':'#0F172A','Medium':'#0EA5E9','Small':'#059669','Unknown':'#94A3B8'};
+  new Chart(document.getElementById('c4ScatterChart'),{
+    type:'scatter',
+    data:{datasets:[{
+      data:C4_SCATTER.map(d=>({x:d.x,y:d.y})),
+      backgroundColor:C4_SCATTER.map(d=>(tierColors[d.tier]||'#94A3B8')+'99'),
+      pointRadius:5,pointHoverRadius:7
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{label:(c)=>{const d=C4_SCATTER[c.dataIndex];return[` ${d.id}`,` Market share: ${(d.x/100).toFixed(4)}%`,` Complaints: ${d.y.toLocaleString()}`];}}}},
+      scales:{
+        x:{grid:GRID,ticks:{...TICKS,callback:v=>(v/100).toFixed(2)+'%'},title:{display:true,text:'Market Share',font:{family:"'DM Sans'",size:10},color:'#94A3B8'},border:{display:false}},
+        y:{grid:GRID,ticks:{...TICKS,maxTicksLimit:5},title:{display:true,text:'Complaints',font:{family:"'DM Sans'",size:10},color:'#94A3B8'},border:{display:false}}
+      }
+    }
+  });
+}
+
+function buildC4Enforce(){
+  new Chart(document.getElementById('c4EnforceChart'),{
+    type:'bar',
+    data:{
+      labels:['Avg Response Time (days)','Timely Rate %'],
+      datasets:[
+        {label:'Enforcement: Yes',data:[C4_ENFORCE.yes.avg_response_time,C4_ENFORCE.yes.avg_timely_rate],backgroundColor:'rgba(239,68,68,.85)',borderRadius:4,borderSkipped:false},
+        {label:'No Enforcement',data:[C4_ENFORCE.no.avg_response_time,C4_ENFORCE.no.avg_timely_rate],backgroundColor:'rgba(5,150,105,.75)',borderRadius:4,borderSkipped:false}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:true,position:'bottom',labels:{font:{family:"'DM Sans',sans-serif",size:10},padding:8,boxWidth:10,color:'#64748B'}},
+        tooltip:{...TIP}
+      },
+      scales:{x:{grid:{display:false},ticks:TICKS},y:{grid:GRID,ticks:{...TICKS,maxTicksLimit:5},border:{display:false}}}
+    }
+  });
+}
+
+function c4RenderTable(data,page){
+  const start=page*C4_PAGE_SIZE;
+  const end=Math.min(start+C4_PAGE_SIZE,data.length);
+  document.getElementById('c4TableBody').innerHTML=data.slice(start,end).map((r,i)=>`<tr>
+    <td class="n" style="color:#94A3B8">${start+i+1}</td>
+    <td><span style="font-family:'Fira Code',monospace;font-size:12px">${r.Company_ID_1081}</span></td>
+    <td><span style="display:inline-block;font-size:10px;font-weight:500;padding:2px 8px;border-radius:3px;background:rgba(15,23,42,.07);color:#334155;text-transform:uppercase;letter-spacing:.4px">${r.Company_Size_Tier}</span></td>
+    <td class="n">${r.Complaint_Count.toLocaleString()}</td>
+    <td class="n">${(r.Market_Share_Percent*100).toFixed(2)}%</td>
+    <td class="n" style="color:${r.Timely_Response_Rate>=0.9?'#16A34A':r.Timely_Response_Rate>=0.8?'#0F172A':'#DC2626'}">${(r.Timely_Response_Rate*100).toFixed(1)}%</td>
+    <td class="n">${r.Avg_Response_Time_Days.toFixed(1)}</td>
+    <td class="n">${r.Reputation_Score}</td>
+    <td><span style="font-size:11px;font-weight:500;color:${r.Enforcement_History==='Yes'?'#DC2626':'#16A34A'}">${r.Enforcement_History}</span></td>
+    <td>${r.regulatory_flag?'<span style="font-size:10px;font-weight:600;padding:2px 8px;border-radius:3px;background:rgba(239,68,68,.1);color:#DC2626;text-transform:uppercase;letter-spacing:.4px">⚠ Attn</span>':''}</td>
+  </tr>`).join('');
+  document.getElementById('c4PageInfo').textContent=`${start+1}–${end} of ${data.length}`;
+  document.getElementById('c4BtnPrev').disabled=page===0;
+  document.getElementById('c4BtnNext').disabled=end>=data.length;
+}
+
+function c4Sort(){
+  const col=document.getElementById('c4SortCol').value;
+  const dir=document.getElementById('c4SortDir').value==='desc'?-1:1;
+  c4CurrentData=[...C4_TOP50].sort((a,b)=>dir*(b[col]-a[col]));
+  c4CurrentPage=0;
+  c4RenderTable(c4CurrentData,c4CurrentPage);
+}
+
+function c4Page(delta){
+  c4CurrentPage+=delta;
+  c4RenderTable(c4CurrentData,c4CurrentPage);
+}
+
+function buildC4Top10(){
+  document.getElementById('c4Top10Body').innerHTML=C4_TOP10.map((r,i)=>`<tr>
+    <td class="n" style="color:#94A3B8">${i+1}</td>
+    <td><span style="font-family:'Fira Code',monospace;font-size:12px">${r.Company_ID_1081}</span></td>
+    <td><span style="display:inline-block;font-size:10px;font-weight:500;padding:2px 8px;border-radius:3px;background:rgba(15,23,42,.07);color:#334155;text-transform:uppercase;letter-spacing:.4px">${r.Company_Size_Tier}</span></td>
+    <td class="n" style="color:#DC2626;font-family:'Fira Code',monospace;font-weight:600">${r.Complaints_per_1pct_Share.toFixed(1)}</td>
+    <td class="n">${r.Complaint_Count.toLocaleString()}</td>
+    <td class="n">${(r.Market_Share_Percent*100).toFixed(2)}%</td>
+    <td class="n" style="color:${r.Timely_Response_Rate>=0.9?'#16A34A':r.Timely_Response_Rate>=0.8?'#0F172A':'#DC2626'}">${(r.Timely_Response_Rate*100).toFixed(1)}%</td>
+    <td><span style="font-size:11px;font-weight:500;color:${r.Enforcement_History==='Yes'?'#DC2626':'#16A34A'}">${r.Enforcement_History}</span></td>
+    <td>${r.regulatory_flag?'<span style="font-size:10px;font-weight:600;padding:2px 8px;border-radius:3px;background:rgba(239,68,68,.1);color:#DC2626;text-transform:uppercase;letter-spacing:.4px">⚠ Attn</span>':''}</td>
+  </tr>`).join('');
+}
+
+</script>
+</body>
+</html>
